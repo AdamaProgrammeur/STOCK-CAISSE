@@ -1,0 +1,614 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Utilisateurs{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="h4 mb-1">Utilisateurs</h1>
+
+        <div class="text-secondary" style="font-size:.8rem;">
+            <span id="usersCount">0</span> comptes
+        </div>
+    </div>
+
+    <button
+        type="button"
+        class="btn btn-primary"
+        data-bs-toggle="modal"
+        data-bs-target="#userModal"
+        onclick="ouvrirCreationUtilisateur()"
+    >
+        <i class="fa-solid fa-user-plus me-1"></i>
+        Créer un utilisateur
+    </button>
+</div>
+
+
+<!-- =====================================================
+     STATISTIQUES
+===================================================== -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="sp-stat-icon sp-icon-primary mb-3">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+
+                <div class="text-secondary small">
+                    Total utilisateurs
+                </div>
+
+                <div id="totalUsers" class="h4 mb-0 mt-1">
+                    0
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="sp-stat-icon sp-icon-success mb-3">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+
+                <div class="text-secondary small">
+                    Utilisateurs actifs
+                </div>
+
+                <div id="activeUsers" class="h4 mb-0 mt-1">
+                    0
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="sp-stat-icon sp-icon-warning mb-3">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+
+                <div class="text-secondary small">
+                    Gérants
+                </div>
+
+                <div id="gerantUsers" class="h4 mb-0 mt-1">
+                    0
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="sp-stat-icon sp-icon-violet mb-3">
+                    <i class="fa-solid fa-cash-register"></i>
+                </div>
+
+                <div class="text-secondary small">
+                    Caissiers
+                </div>
+
+                <div id="caissierUsers" class="h4 mb-0 mt-1">
+                    0
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     LISTE UTILISATEURS
+===================================================== -->
+
+<div class="card">
+
+    <div class="card-header bg-white border-0 pt-3">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+            <div>
+                <h3 class="h6 mb-0">
+                    Liste des utilisateurs
+                </h3>
+
+            </div>
+
+
+            <div style="min-width:240px;">
+
+                <div class="input-group input-group-sm">
+
+                    <span class="input-group-text bg-white">
+                        <i class="fa-solid fa-search"></i>
+                    </span>
+
+                    <input
+                        type="text"
+                        id="searchUser"
+                        class="form-control"
+                        placeholder="Rechercher..."
+                    >
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="table-responsive">
+
+        <table class="table table-hover mb-0 align-middle">
+
+            <thead>
+                <tr>
+                    <th>Utilisateur</th>
+                    <th>Téléphone</th>
+                    <th>Rôle</th>
+                    <th>Dernière connexion</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+
+
+            <tbody id="usersTableBody">
+
+                <tr>
+                    <td
+                        colspan="6"
+                        class="text-center text-secondary py-5"
+                    >
+                        <div class="spinner-border spinner-border-sm me-2"></div>
+                        Chargement des utilisateurs...
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     MODAL CRÉATION / MODIFICATION
+===================================================== -->
+
+<div
+    class="modal fade"
+    id="userModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="userModalTitle"
+                >
+                    Créer un utilisateur
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+            <form id="userForm">
+
+                <div class="modal-body">
+
+                    <input
+                        type="hidden"
+                        id="userId"
+                    >
+
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Prénom
+                            </label>
+
+                            <input
+                                type="text"
+                                id="firstName"
+                                class="form-control"
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Nom
+                            </label>
+
+                            <input
+                                type="text"
+                                id="lastName"
+                                class="form-control"
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Nom d'utilisateur
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="username"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Téléphone
+                            </label>
+
+                            <input
+                                type="text"
+                                id="phone"
+                                class="form-control"
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Email
+                            </label>
+
+                            <input
+                                type="email"
+                                id="email"
+                                class="form-control"
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Rôle
+                            </label>
+
+                            <select
+                                id="role"
+                                class="form-select"
+                            >
+
+                                <option value="ADMIN">
+                                    Administrateur
+                                </option>
+
+                                <option value="GERANT">
+                                    Gérant
+                                </option>
+
+                                <option value="CAISSIER">
+                                    Caissier
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Mot de passe
+                            </label>
+
+                            <input
+                                type="password"
+                                id="password"
+                                class="form-control"
+                                placeholder="••••••••"
+                            >
+
+                            <div
+                                class="form-text"
+                                id="passwordHelp"
+                            >
+                                Obligatoire lors de la création.
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Statut
+                            </label>
+
+                            <select
+                                id="isActive"
+                                class="form-select"
+                            >
+
+                                <option value="true">
+                                    Actif
+                                </option>
+
+                                <option value="false">
+                                    Suspendu
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal"
+                    >
+                        Annuler
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        id="saveUserBtn"
+                    >
+                        <i class="fa-solid fa-check me-1"></i>
+                        Enregistrer
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     MODAL RÉINITIALISATION MOT DE PASSE
+===================================================== -->
+
+<div
+    class="modal fade"
+    id="resetPasswordModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <div>
+
+                    <h5 class="modal-title">
+                        <i class="fa-solid fa-key me-2"></i>
+                        Réinitialiser le mot de passe
+                    </h5>
+
+                    <div
+                        class="text-secondary"
+                        style="font-size:.8rem;"
+                    >
+                        Modifier le mot de passe du compte
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+            <form id="resetPasswordForm">
+
+                <div class="modal-body">
+
+                    <input
+                        type="hidden"
+                        id="resetPasswordUserId"
+                    >
+
+
+                    <div class="alert alert-light border">
+
+                        <div class="d-flex align-items-center gap-2">
+
+                            <i class="fa-solid fa-user text-primary"></i>
+
+                            <div>
+
+                                <div
+                                    class="fw-bold"
+                                    id="resetPasswordUsername"
+                                >
+                                    Utilisateur
+                                </div>
+
+                                <div
+                                    class="text-secondary"
+                                    style="font-size:.75rem;"
+                                >
+                                    Le nouveau mot de passe sera immédiatement appliqué.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Nouveau mot de passe
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <div class="input-group">
+
+                            <input
+                                type="password"
+                                id="newPassword"
+                                class="form-control"
+                                minlength="8"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                onclick="togglePasswordVisibility()"
+                            >
+                                <i
+                                    class="fa-solid fa-eye"
+                                    id="passwordEye"
+                                ></i>
+                            </button>
+
+                        </div>
+
+                        <div class="form-text">
+                            Minimum 8 caractères.
+                        </div>
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Confirmer le mot de passe
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            class="form-control"
+                            minlength="8"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div
+                        id="resetPasswordError"
+                        class="alert alert-danger d-none"
+                    ></div>
+
+
+                    <div
+                        id="resetPasswordSuccess"
+                        class="alert alert-success d-none"
+                    ></div>
+
+                </div>
+
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal"
+                    >
+                        Annuler
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-warning"
+                        id="resetPasswordBtn"
+                    >
+                        <i class="fa-solid fa-key me-1"></i>
+                        Réinitialiser
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="{% static 'js/utilisateurs.js' %}"></script>
+
+{% endblock %}

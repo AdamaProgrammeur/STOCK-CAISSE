@@ -1,0 +1,459 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Rapports{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- =====================================================
+         EN-TÊTE
+    ===================================================== -->
+
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+
+        <div>
+
+            <h1 class="h4 mb-1">
+                <i class="fa-solid fa-chart-line me-2"></i>
+                Rapports
+            </h1>
+
+
+        </div>
+
+
+        <form method="get" class="d-flex gap-2">
+
+            <select
+                name="periode"
+                class="form-select form-select-sm"
+                onchange="this.form.submit()"
+            >
+
+                <option
+                    value="mois"
+                    {% if periode == "mois" %}selected{% endif %}
+                >
+                    Ce mois
+                </option>
+
+                <option
+                    value="semaine"
+                    {% if periode == "semaine" %}selected{% endif %}
+                >
+                    Cette semaine
+                </option>
+
+                <option
+                    value="annee"
+                    {% if periode == "annee" %}selected{% endif %}
+                >
+                    Cette année
+                </option>
+
+            </select>
+
+        </form>
+
+    </div>
+
+
+    <!-- =====================================================
+         STATISTIQUES
+    ===================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- CHIFFRE AFFAIRES -->
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card h-100">
+
+                <div class="card-body">
+
+                    <div class="sp-stat-icon sp-icon-primary mb-3">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+
+                    <div
+                        class="text-secondary"
+                        style="font-size:.78rem;font-weight:600;"
+                    >
+                        Chiffre d'affaires
+                    </div>
+
+                    <div
+                        id="caRapport"
+                        class="h4 mt-1 mb-0"
+                    >
+                        0 F
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- NOMBRE DE VENTES -->
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card h-100">
+
+                <div class="card-body">
+
+                    <div class="sp-stat-icon sp-icon-success mb-3">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                    </div>
+
+                    <div
+                        class="text-secondary"
+                        style="font-size:.78rem;font-weight:600;"
+                    >
+                        Nombre de ventes
+                    </div>
+
+                    <div
+                        id="ventesRapport"
+                        class="h4 mt-1 mb-0"
+                    >
+                        0
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PANIER MOYEN -->
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card h-100">
+
+                <div class="card-body">
+
+                    <div class="sp-stat-icon sp-icon-warning mb-3">
+                        <i class="fa-solid fa-basket-shopping"></i>
+                    </div>
+
+                    <div
+                        class="text-secondary"
+                        style="font-size:.78rem;font-weight:600;"
+                    >
+                        Panier moyen
+                    </div>
+
+                    <div
+                        id="panierMoyen"
+                        class="h4 mt-1 mb-0"
+                    >
+                        0 F
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- TOTAL ACHATS -->
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card h-100">
+
+                <div class="card-body">
+
+                    <div class="sp-stat-icon sp-icon-violet mb-3">
+                        <i class="fa-solid fa-truck"></i>
+                    </div>
+
+                    <div
+                        class="text-secondary"
+                        style="font-size:.78rem;font-weight:600;"
+                    >
+                        Total achats
+                    </div>
+
+                    <div
+                        id="achatsRapport"
+                        class="h4 mt-1 mb-0"
+                    >
+                        0 F
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         BENEFICE / MARGE
+    ===================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- BENEFICE -->
+
+        <div class="col-md-6">
+
+            <div class="card h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+
+                            <div
+                                class="text-secondary"
+                                style="font-size:.78rem;font-weight:600;"
+                            >
+                                Bénéfice estimé
+                            </div>
+
+                            <div
+                                id="beneficeRapport"
+                                class="h4 mt-1 mb-0"
+                            >
+                                0 F
+                            </div>
+
+                        </div>
+
+                        <div class="sp-stat-icon sp-icon-success">
+
+                            <i class="fa-solid fa-chart-line"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- MARGE -->
+
+        <div class="col-md-6">
+
+            <div class="card h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+
+                            <div
+                                class="text-secondary"
+                                style="font-size:.78rem;font-weight:600;"
+                            >
+                                Marge brute
+                            </div>
+
+                            <div
+                                id="margeRapport"
+                                class="h4 mt-1 mb-0"
+                            >
+                                0 %
+                            </div>
+
+                        </div>
+
+                        <div class="sp-stat-icon sp-icon-primary">
+
+                            <i class="fa-solid fa-percent"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         GRAPHIQUES
+    ===================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- VENTES PAR PÉRIODE -->
+
+        <div class="col-lg-7">
+
+            <div class="card h-100">
+
+                <div class="card-header bg-white border-0 pt-3">
+
+                    <h3 class="h6 mb-0">
+                        Ventes par période
+                    </h3>
+
+                </div>
+
+                <div
+                    class="card-body"
+                    style="height:280px;"
+                >
+
+                    <canvas id="repChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CATÉGORIES -->
+
+        <div class="col-lg-5">
+
+            <div class="card h-100">
+
+                <div class="card-header bg-white border-0 pt-3">
+
+                    <h3 class="h6 mb-0">
+                        Répartition par catégorie
+                    </h3>
+
+                </div>
+
+                <div
+                    class="card-body"
+                    style="height:280px;"
+                >
+
+                    <canvas id="catChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         PRODUITS POPULAIRES / STOCK FAIBLE
+    ===================================================== -->
+
+    <div class="row g-3">
+
+        <!-- PRODUITS POPULAIRES -->
+
+        <div class="col-lg-6">
+
+            <div class="card h-100">
+
+                <div class="card-header bg-white border-0 pt-3">
+
+                    <h3 class="h6 mb-0">
+                        Produits populaires
+                    </h3>
+
+
+                </div>
+
+
+                <div
+                    class="card-body"
+                    id="produitsPopulairesContainer"
+                >
+
+                    <div class="text-secondary text-center py-4">
+
+                        <i class="fa-solid fa-spinner fa-spin mb-2"></i>
+
+                        <div>
+                            Chargement...
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- STOCK FAIBLE -->
+
+        <div class="col-lg-6">
+
+            <div class="card h-100">
+
+                <div class="card-header bg-white border-0 pt-3">
+
+                    <h3 class="h6 mb-0">
+                        Stocks faibles
+                    </h3>
+
+
+                </div>
+
+
+                <div
+                    class="card-body"
+                    id="stocksFaiblesContainer"
+                >
+
+                    <div class="text-secondary text-center py-4">
+
+                        <i class="fa-solid fa-spinner fa-spin mb-2"></i>
+
+                        <div>
+                            Chargement...
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+{% block extra_js %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<script src="{% static 'js/rapports.js' %}"></script>
+
+{% endblock %}

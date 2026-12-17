@@ -1,0 +1,780 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Gestion du stock{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stock-stat {
+        background: var(--bs-body-bg);
+        border: 1px solid var(--bs-border-color);
+        border-radius: 12px;
+        padding: 1.25rem;
+        height: 100%;
+    }
+
+    .stock-stat-label {
+        font-size: .8rem;
+        color: var(--bs-secondary-color);
+    }
+
+    .stock-stat-value {
+        font-size: 1.7rem;
+        font-weight: 700;
+    }
+
+    .stock-stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(13, 110, 253, .1);
+        color: var(--bs-primary);
+        font-size: 1.2rem;
+    }
+
+    .stock-card {
+        background: var(--bs-body-bg);
+        border: 1px solid var(--bs-border-color);
+        border-radius: 12px;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .stock-section-header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--bs-border-color);
+        font-weight: 600;
+    }
+
+    .stock-section-body {
+        padding: 1.25rem;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 320px;
+    }
+
+    .stock-alert {
+        padding: .85rem;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    .stock-alert:last-child {
+        border-bottom: 0;
+    }
+
+    .stock-warning-icon,
+    .stock-danger-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .stock-warning-icon {
+        background: rgba(255, 193, 7, .15);
+        color: #d39e00;
+    }
+
+    .stock-danger-icon {
+        background: rgba(220, 53, 69, .15);
+        color: #dc3545;
+    }
+
+    .loading {
+        text-align: center;
+        color: var(--bs-secondary-color);
+        padding: 2rem;
+    }
+
+    #stockMovements td,
+    #stockMovements th {
+        vertical-align: middle;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ========================================================= -->
+<!-- HEADER -->
+<!-- ========================================================= -->
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+    <div>
+
+        <h1 class="h4 mb-1">
+
+            <i class="fa-solid fa-boxes-stacked text-primary me-2"></i>
+
+            Gestion du stock
+
+        </h1>
+
+        <div class="text-secondary"><span id="lastUpdate"></span></div>
+
+    </div>
+
+
+    <div class="d-flex gap-2">
+
+        <button
+            type="button"
+            id="refresh-stock"
+            class="btn btn-outline-secondary">
+
+            <i class="fa-solid fa-rotate me-1"></i>
+
+            Actualiser
+
+        </button>
+
+
+        <button
+            type="button"
+            id="new-movement"
+            class="btn btn-primary">
+
+            <i class="fa-solid fa-right-left me-1"></i>
+
+            Nouveau mouvement
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ========================================================= -->
+<!-- STATISTIQUES -->
+<!-- ========================================================= -->
+
+<div class="row g-3 mb-4">
+
+
+    <!-- STOCK TOTAL -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stock-stat">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <div class="stock-stat-label mb-2">
+                        Stock total
+                    </div>
+
+                    <div class="stock-stat-value">
+
+                        <span id="stockTotal">
+                            0
+                        </span>
+
+                        <small class="fs-6">
+                            u.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stock-stat-icon">
+
+                    <i class="fa-solid fa-boxes-stacked"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ENTREES -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stock-stat">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <div class="stock-stat-label mb-2">
+                        Entrées (7 jours)
+                    </div>
+
+                    <div class="stock-stat-value">
+
+                        <span id="stockEntrees">
+                            0
+                        </span>
+
+                        <small class="fs-6">
+                            u.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stock-stat-icon">
+
+                    <i class="fa-solid fa-arrow-down"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SORTIES -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stock-stat">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <div class="stock-stat-label mb-2">
+                        Sorties (7 jours)
+                    </div>
+
+                    <div class="stock-stat-value">
+
+                        <span id="stockSorties">
+                            0
+                        </span>
+
+                        <small class="fs-6">
+                            u.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stock-stat-icon">
+
+                    <i class="fa-solid fa-arrow-up"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ALERTES -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stock-stat">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <div class="stock-stat-label mb-2">
+                        Alertes
+                    </div>
+
+                    <div class="stock-stat-value text-danger">
+
+                        <span id="stockAlertes">
+                            0
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stock-stat-icon">
+
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ========================================================= -->
+<!-- GRAPHIQUE + ALERTES -->
+<!-- ========================================================= -->
+
+<div class="row g-3 mb-4">
+
+
+    <!-- GRAPHIQUE -->
+
+    <div class="col-lg-8">
+
+        <div class="stock-card">
+
+            <div class="stock-section-header">
+
+                <i class="fa-solid fa-chart-column text-primary me-2"></i>
+
+                Évolution du stock
+
+            </div>
+
+
+            <div class="stock-section-body">
+
+                <div class="chart-container">
+
+                    <canvas id="stockChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ALERTES -->
+
+    <div class="col-lg-4">
+
+        <div class="stock-card h-100">
+
+            <div class="stock-section-header">
+
+                <i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>
+
+                Alertes stock faible
+
+            </div>
+
+
+            <div
+                id="alertsList"
+                class="stock-section-body">
+
+                <div class="loading">
+
+                    <div
+                        class="spinner-border spinner-border-sm text-primary me-2">
+                    </div>
+
+                    Chargement...
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ========================================================= -->
+<!-- HISTORIQUE DES MOUVEMENTS -->
+<!-- ========================================================= -->
+
+<div class="stock-card mb-4">
+
+    <div class="stock-section-header d-flex justify-content-between align-items-center">
+
+        <div>
+
+            <i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>
+
+            Historique des mouvements
+
+        </div>
+
+
+        <button
+            type="button"
+            id="refresh-movements"
+            class="btn btn-sm btn-outline-secondary"
+            title="Actualiser">
+
+            <i class="fa-solid fa-rotate"></i>
+
+        </button>
+
+    </div>
+
+
+    <div class="table-responsive">
+
+        <table class="table table-hover mb-0">
+
+            <thead>
+
+                <tr>
+
+                    <th>Date</th>
+
+                    <th>Produit</th>
+
+                    <th>Type</th>
+
+                    <th>Quantité</th>
+
+                    <th>Motif</th>
+
+                    <th>Utilisateur</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="stockMovements">
+
+                <tr>
+
+                    <td
+                        colspan="6"
+                        class="loading">
+
+                        <div
+                            class="spinner-border spinner-border-sm text-primary me-2">
+                        </div>
+
+                        Chargement...
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- ========================================================= -->
+<!-- MODAL NOUVEAU MOUVEMENT -->
+<!-- ========================================================= -->
+
+<div
+    class="modal fade"
+    id="movementModal"
+    tabindex="-1"
+    aria-labelledby="movementModalLabel"
+    aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <!-- HEADER -->
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="movementModalLabel">
+
+                    <i class="fa-solid fa-right-left text-primary me-2"></i>
+
+                    Nouveau mouvement de stock
+
+                </h5>
+
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Fermer">
+                </button>
+
+            </div>
+
+
+            <!-- BODY -->
+
+            <div class="modal-body">
+
+                <form id="movementForm">
+
+
+                    <!-- PRODUIT -->
+
+                    <div class="mb-3">
+
+                        <label
+                            for="movementProduct"
+                            class="form-label">
+
+                            Produit
+
+                        </label>
+
+
+                        <select
+                            id="movementProduct"
+                            class="form-select"
+                            required>
+
+                            <option value="">
+
+                                Chargement des produits...
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- TYPE -->
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Type de mouvement
+
+                        </label>
+
+
+                        <div class="row g-2">
+
+
+                            <!-- ENTREE -->
+
+                            <div class="col-md-4">
+
+                                <input
+                                    type="radio"
+                                    class="btn-check"
+                                    name="movementType"
+                                    id="movementEntry"
+                                    value="ENTREE"
+                                    checked>
+
+                                <label
+                                    class="btn btn-outline-success w-100"
+                                    for="movementEntry">
+
+                                    <i class="fa-solid fa-arrow-down me-1"></i>
+
+                                    Entrée
+
+                                </label>
+
+                            </div>
+
+
+                            <!-- SORTIE -->
+
+                            <div class="col-md-4">
+
+                                <input
+                                    type="radio"
+                                    class="btn-check"
+                                    name="movementType"
+                                    id="movementExit"
+                                    value="SORTIE">
+
+                                <label
+                                    class="btn btn-outline-danger w-100"
+                                    for="movementExit">
+
+                                    <i class="fa-solid fa-arrow-up me-1"></i>
+
+                                    Sortie
+
+                                </label>
+
+                            </div>
+
+
+                            <!-- AJUSTEMENT -->
+
+                            <div class="col-md-4">
+
+                                <input
+                                    type="radio"
+                                    class="btn-check"
+                                    name="movementType"
+                                    id="movementAdjustment"
+                                    value="AJUSTEMENT">
+
+                                <label
+                                    class="btn btn-outline-warning w-100"
+                                    for="movementAdjustment">
+
+                                    <i class="fa-solid fa-sliders me-1"></i>
+
+                                    Ajustement
+
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- QUANTITE -->
+
+                    <div class="mb-3">
+
+                        <label
+                            for="movementQuantity"
+                            class="form-label">
+
+                            <span id="quantityLabel">
+                                Quantité
+                            </span>
+
+                        </label>
+
+
+                        <input
+                            type="number"
+                            id="movementQuantity"
+                            class="form-control"
+                            min="1"
+                            step="1"
+                            required>
+
+
+                        <div
+                            id="quantityHelp"
+                            class="form-text">
+
+                            Quantité à ajouter au stock.
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- MOTIF -->
+
+                    <div class="mb-3">
+
+                        <label
+                            for="movementReason"
+                            class="form-label">
+
+                            Motif
+
+                        </label>
+
+
+                        <input
+                            type="text"
+                            id="movementReason"
+                            class="form-control"
+                            maxlength="255"
+                            placeholder="Ex : Réapprovisionnement">
+
+                    </div>
+
+
+                    <!-- ERREUR -->
+
+                    <div
+                        id="movementError"
+                        class="alert alert-danger d-none">
+
+                    </div>
+
+
+                    <!-- SUCCES -->
+
+                    <div
+                        id="movementSuccess"
+                        class="alert alert-success d-none">
+
+                    </div>
+
+
+                </form>
+
+            </div>
+
+
+            <!-- FOOTER -->
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+
+                    Annuler
+
+                </button>
+
+
+                <button
+                    type="button"
+                    id="saveMovement"
+                    class="btn btn-primary">
+
+                    <i class="fa-solid fa-check me-1"></i>
+
+                    Enregistrer
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Stock JS -->
+<script src="{% static 'js/stock.js' %}"></script>
+
+{% endblock %}

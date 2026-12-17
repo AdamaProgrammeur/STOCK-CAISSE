@@ -1,0 +1,778 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}
+Paramètres
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+
+    <!-- =====================================================
+         EN-TÊTE
+    ====================================================== -->
+
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+
+        <div>
+
+            <h1 class="h4 mb-1">
+                Paramètres
+            </h1>
+
+        </div>
+
+
+        <button
+            type="button"
+            id="btnSaveSettings"
+            class="btn btn-primary"
+        >
+
+            <i class="fa-solid fa-check me-1"></i>
+
+            Enregistrer les modifications
+
+        </button>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         MESSAGE
+    ====================================================== -->
+
+    <div
+        id="settingsMessage"
+        class="alert d-none"
+        role="alert"
+    ></div>
+
+
+
+    <div class="row g-3">
+
+
+        <!-- =================================================
+             MENU
+        ================================================== -->
+
+        <div class="col-lg-3">
+
+            <div class="card">
+
+                <div
+                    class="list-group list-group-flush"
+                    id="settingsTabs"
+                >
+
+                    <button
+                        type="button"
+                        class="list-group-item list-group-item-action active"
+                        data-bs-toggle="pill"
+                        data-bs-target="#tab-entreprise"
+                    >
+
+                        <i class="fa-solid fa-building me-2"></i>
+
+                        Entreprise
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="list-group-item list-group-item-action"
+                        data-bs-toggle="pill"
+                        data-bs-target="#tab-tva"
+                    >
+
+                        <i class="fa-solid fa-percent me-2"></i>
+
+                        TVA & devise
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="list-group-item list-group-item-action"
+                        data-bs-toggle="pill"
+                        data-bs-target="#tab-imprimantes"
+                    >
+
+                        <i class="fa-solid fa-print me-2"></i>
+
+                        Imprimantes
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="list-group-item list-group-item-action"
+                        data-bs-toggle="pill"
+                        data-bs-target="#tab-ticket"
+                    >
+
+                        <i class="fa-solid fa-receipt me-2"></i>
+
+                        Ticket
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             CONTENU
+        ================================================== -->
+
+        <div class="col-lg-9">
+
+            <div class="tab-content">
+
+
+                <!-- =========================================
+                     ENTREPRISE
+                ========================================== -->
+
+                <div
+                    class="tab-pane fade show active"
+                    id="tab-entreprise"
+                >
+
+                    <div class="card">
+
+                        <div class="card-header bg-white border-0 pt-3">
+
+                            <h3 class="h6 mb-0">
+                                Informations de l'entreprise
+                            </h3>
+
+                        </div>
+
+
+                        <div class="card-body">
+
+
+                            <!-- LOGO -->
+
+                            <div class="d-flex align-items-center gap-3 mb-4">
+
+                                <div
+                                    id="logoPreview"
+                                    class="
+                                        rounded-3
+                                        d-flex
+                                        align-items-center
+                                        justify-content-center
+                                        text-white
+                                        fw-bold
+                                        overflow-hidden
+                                    "
+                                    style="
+                                        width:74px;
+                                        height:74px;
+                                        background:
+                                        linear-gradient(
+                                            135deg,
+                                            #2563EB,
+                                            #5b8bfb
+                                        );
+                                        font-size:26px;
+                                    "
+                                >
+
+                                    S
+
+                                </div>
+
+
+                                <div>
+
+                                    <label
+                                        class="btn btn-outline-secondary btn-sm mb-0"
+                                    >
+
+                                        <i class="fa-solid fa-upload me-1"></i>
+
+                                        Changer le logo
+
+                                        <input
+                                            type="file"
+                                            id="logo"
+                                            name="logo"
+                                            class="d-none"
+                                            accept="image/png,image/jpeg,image/webp"
+                                        >
+
+                                    </label>
+
+
+                                    <div
+                                        class="text-secondary mt-1"
+                                        style="font-size:.7rem;"
+                                    >
+
+                                        PNG, JPG ou WEBP.
+                                        512×512 px recommandé.
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+
+                            <div class="row g-3">
+
+
+                                <!-- NOM -->
+
+                                <div class="col-md-6">
+
+                                    <label
+                                        class="form-label fw-semibold"
+                                        style="font-size:.85rem;"
+                                    >
+                                        Nom de l'entreprise
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="nomEntreprise"
+                                        class="form-control"
+                                        placeholder="Ex : Supermarché Adama"
+                                        required
+                                    >
+
+                                </div>
+
+
+                                <!-- TELEPHONE -->
+
+                                <div class="col-md-6">
+
+                                    <label
+                                        class="form-label fw-semibold"
+                                        style="font-size:.85rem;"
+                                    >
+                                        Téléphone
+                                    </label>
+
+                                    <input
+                                        type="tel"
+                                        id="telephone"
+                                        class="form-control"
+                                        placeholder="+223 XX XX XX XX"
+                                    >
+
+                                </div>
+
+
+                                <!-- ADRESSE -->
+
+                                <div class="col-md-6">
+
+                                    <label
+                                        class="form-label fw-semibold"
+                                        style="font-size:.85rem;"
+                                    >
+                                        Adresse
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="adresse"
+                                        class="form-control"
+                                        placeholder="Adresse de l'entreprise"
+                                    >
+
+                                </div>
+
+
+                                <!-- EMAIL -->
+
+                                <div class="col-md-6">
+
+                                    <label
+                                        class="form-label fw-semibold"
+                                        style="font-size:.85rem;"
+                                    >
+                                        Email
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        id="email"
+                                        class="form-control"
+                                        placeholder="contact@entreprise.com"
+                                    >
+
+                                </div>
+
+
+                                <!-- NIF -->
+
+                                <div class="col-md-6">
+
+                                    <label
+                                        class="form-label fw-semibold"
+                                        style="font-size:.85rem;"
+                                    >
+                                        NIF
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="nif"
+                                        class="form-control"
+                                        placeholder="Numéro d'identification fiscale"
+                                    >
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =========================================
+                     TVA & DEVISE
+                ========================================== -->
+
+                <div
+                    class="tab-pane fade"
+                    id="tab-tva"
+                >
+
+                    <div class="card">
+
+                        <div class="card-header bg-white border-0 pt-3">
+
+                            <h3 class="h6 mb-0">
+                                TVA & devise
+                            </h3>
+
+                        </div>
+
+
+                        <div class="card-body">
+
+                            <div class="row g-3">
+
+
+                                <!-- TVA -->
+
+                                <div class="col-md-6">
+
+                                    <label
+                                        class="form-label fw-semibold"
+                                        style="font-size:.85rem;"
+                                    >
+                                        Taux de TVA (%)
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="tauxTva"
+                                        class="form-control"
+                                        min="0"
+                                        max="100"
+                                        step="0.01"
+                                        value="0"
+                                    >
+
+                                    <div
+                                        class="text-secondary mt-1"
+                                        style="font-size:.7rem;"
+                                    >
+                                        Exemple : 18 pour 18%.
+                                    </div>
+
+                                </div>
+
+
+                                <!-- DEVISE -->
+
+                                <div class="col-md-6">
+
+                                    <label
+                                        class="form-label fw-semibold"
+                                        style="font-size:.85rem;"
+                                    >
+                                        Devise
+                                    </label>
+
+                                    <select
+                                        id="devise"
+                                        class="form-select"
+                                    >
+
+                                        <option value="FCFA">
+                                            FCFA
+                                        </option>
+
+                                        <option value="EUR">
+                                            Euro (€)
+                                        </option>
+
+                                        <option value="USD">
+                                            Dollar ($)
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =========================================
+                     IMPRIMANTES
+                ========================================== -->
+
+                <div
+                    class="tab-pane fade"
+                    id="tab-imprimantes"
+                >
+
+                    <div class="card">
+
+                        <div class="card-header bg-white border-0 pt-3">
+
+                            <div
+                                class="
+                                    d-flex
+                                    align-items-center
+                                    justify-content-between
+                                "
+                            >
+
+                                <h3 class="h6 mb-0">
+                                    Imprimantes
+                                </h3>
+
+
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-primary"
+                                    id="btnAddPrinter"
+                                >
+
+                                    <i class="fa-solid fa-plus me-1"></i>
+
+                                    Ajouter
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="card-body">
+
+
+                            <!-- LISTE -->
+
+                            <div id="printersContainer">
+
+                                <div
+                                    class="
+                                        text-center
+                                        text-secondary
+                                        py-4
+                                    "
+                                >
+
+                                    <div
+                                        class="spinner-border spinner-border-sm me-2"
+                                    ></div>
+
+                                    Chargement des imprimantes...
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =========================================
+                     TICKET
+                ========================================== -->
+
+                <div
+                    class="tab-pane fade"
+                    id="tab-ticket"
+                >
+
+                    <div class="card">
+
+                        <div class="card-header bg-white border-0 pt-3">
+
+                            <h3 class="h6 mb-0">
+                                Configuration du ticket
+                            </h3>
+
+                        </div>
+
+
+                        <div class="card-body">
+
+
+                            <div class="mb-3">
+
+                                <label
+                                    class="form-label fw-semibold"
+                                    style="font-size:.85rem;"
+                                >
+                                    Message du ticket
+                                </label>
+
+                                <textarea
+                                    id="messageTicket"
+                                    class="form-control"
+                                    rows="5"
+                                    placeholder="Merci pour votre achat !"
+                                ></textarea>
+
+                                <div
+                                    class="text-secondary mt-1"
+                                    style="font-size:.7rem;"
+                                >
+
+                                    Ce message apparaîtra en bas
+                                    du ticket de caisse.
+
+                                </div>
+
+                            </div>
+
+
+                            <div
+                                class="
+                                    alert
+                                    alert-info
+                                    mb-0
+                                "
+                            >
+
+                                <i class="fa-solid fa-circle-info me-1"></i>
+
+                                Les informations de l'entreprise,
+                                la devise et le message seront utilisés
+                                lors de l'impression des tickets.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     MODAL AJOUT IMPRIMANTE
+====================================================== -->
+
+<div
+    class="modal fade"
+    id="printerModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Ajouter une imprimante
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+
+                <div class="mb-3">
+
+                    <label
+                        class="form-label"
+                    >
+                        Type d'imprimante
+                    </label>
+
+                    <select
+                        id="printerType"
+                        class="form-select"
+                    >
+
+                        <option value="THERMIQUE">
+                            Imprimante ticket
+                        </option>
+
+                        <option value="A4">
+                            Imprimante A4
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label
+                        class="form-label"
+                    >
+                        Nom de l'imprimante
+                    </label>
+
+                    <input
+                        type="text"
+                        id="printerName"
+                        class="form-control"
+                        placeholder="Ex : POS-80"
+                    >
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label
+                        class="form-label"
+                    >
+                        Largeur du ticket
+                    </label>
+
+                    <select
+                        id="printerWidth"
+                        class="form-select"
+                    >
+
+                        <option value="58">
+                            58 mm
+                        </option>
+
+                        <option value="80" selected>
+                            80 mm
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-check">
+
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="printerActive"
+                        checked
+                    >
+
+                    <label
+                        class="form-check-label"
+                        for="printerActive"
+                    >
+                        Imprimante active
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-light"
+                    data-bs-dismiss="modal"
+                >
+                    Annuler
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="btnSavePrinter"
+                >
+
+                    <i class="fa-solid fa-check me-1"></i>
+
+                    Enregistrer
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     JAVASCRIPT
+====================================================== -->
+
+<script src="{% static 'js/parametres.js' %}"></script>
+
+{% endblock %}

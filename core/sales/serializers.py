@@ -26,6 +26,7 @@ class LigneVenteSerializer(serializers.ModelSerializer):
     )
 
 
+
     code_barre = serializers.CharField(
         source="produit.code_barre",
         read_only=True
@@ -46,3 +47,78 @@ class LigneVenteSerializer(serializers.ModelSerializer):
             "sous_total",
         ]
 
+
+class VenteSerializer(serializers.ModelSerializer):
+
+    caissier_nom = serializers.CharField(
+        source="caissier.username",
+        read_only=True
+    )
+
+
+    client_nom = serializers.CharField(
+        source="client.nom",
+        read_only=True
+    )
+
+
+    mode_paiement_nom = serializers.CharField(
+        source="mode_paiement.nom",
+        read_only=True
+    )
+
+
+    class Meta:
+
+        model = Vente
+
+        fields = [
+            "id",
+            "numero",
+            "caissier_nom",
+            "client_nom",
+            "mode_paiement_nom",
+            "montant_total",
+            "montant_recu",
+            "monnaie",
+            "statut",
+            "created_at",
+        ]
+
+
+class TicketVenteSerializer(serializers.ModelSerializer):
+
+    caissier_nom = serializers.CharField(
+        source="caissier.username",
+        read_only=True
+    )
+
+    client_nom = serializers.CharField(
+        source="client.nom",
+        read_only=True
+    )
+
+    mode_paiement_nom = serializers.CharField(
+        source="mode_paiement.nom",
+        read_only=True
+    )
+
+    lignes = LigneVenteSerializer(
+        many=True,
+        read_only=True
+    )
+
+    class Meta:
+        model = Vente
+        fields = [
+            "id",
+            "numero",
+            "created_at",
+            "caissier_nom",
+            "client_nom",
+            "mode_paiement_nom",
+            "montant_total",
+            "montant_recu",
+            "monnaie",
+            "lignes",
+        ]

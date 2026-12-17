@@ -1,0 +1,35 @@
+<div class="sp-sidebar d-flex flex-column">
+    <a class="sp-brand d-flex align-items-center gap-3 text-decoration-none" href="{% url 'dashboard' %}">
+        <span class="mark"><i class="fa-solid fa-wine-bottle"></i></span>
+        <span class="lh-sm">
+            <span class="d-block fw-bold text-white brand-title">Ma Cave</span>
+            <span class="text-white-50 brand-caption">Gestion quotidienne</span>
+        </span>
+    </a>
+
+    <div class="nav-section-label">Activité</div>
+    <nav class="nav flex-column px-2" aria-label="Navigation principale">
+        <a class="nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="fa-solid fa-house"></i><span>Accueil</span></a>
+        <a class="nav-link nav-link-primary {% if active_page == 'pos' %}active{% endif %}" href="{% url 'pos' %}"><i class="fa-solid fa-cash-register"></i><span>Faire une vente</span></a>
+        <a class="nav-link {% if active_page == 'stock' %}active{% endif %}" href="{% url 'stock' %}"><i class="fa-solid fa-boxes-stacked"></i><span>Mon stock</span></a>
+        <a class="nav-link {% if active_page == 'produits' %}active{% endif %}" href="{% url 'produits_import' %}"><i class="fa-solid fa-bottle-water"></i><span>Mes boissons</span></a>
+        <a class="nav-link {% if active_page == 'categories' %}active{% endif %}" href="{% url 'categories_create' %}"><i class="fa-solid fa-layer-group"></i><span>Familles de boissons</span></a>
+        <a class="nav-link {% if active_page == 'achats' %}active{% endif %}" href="{% url 'achats_create' %}"><i class="fa-solid fa-truck-ramp-box"></i><span>Enregistrer un achat</span></a>
+        <a class="nav-link {% if active_page == 'sales_history' %}active{% endif %}" href="{% url 'sales_history' %}"><i class="fa-solid fa-receipt"></i><span>Ventes réalisées</span></a>
+        <a class="nav-link {% if active_page == 'factures' %}active{% endif %}" href="{% url 'factures' %}"><i class="fa-solid fa-file-invoice"></i><span>Factures</span></a>
+        <a class="nav-link {% if active_page == 'clients' %}active{% endif %}" href="{% url 'client_create' %}"><i class="fa-solid fa-users"></i><span>Clients</span></a>
+        <a class="nav-link {% if active_page == 'fournisseurs' %}active{% endif %}" href="{% url 'fournisseurs' %}"><i class="fa-solid fa-people-carry-box"></i><span>Fournisseurs</span></a>
+        <a class="nav-link {% if active_page == 'rapports' %}active{% endif %}" href="{% url 'rapports' %}"><i class="fa-solid fa-chart-column"></i><span>Rapports</span></a>
+    </nav>
+
+    <div class="nav-section-label mt-2">Paramètres</div>
+    <nav class="nav flex-column px-2 pb-2" aria-label="Paramètres">
+        <a class="nav-link {% if active_page == 'parametres' %}active{% endif %}" href="{% url 'parametres_update' %}"><i class="fa-solid fa-gear"></i><span>Paramètres</span></a>
+        <a class="nav-link {% if active_page == 'securite' %}active{% endif %}" href="{% url 'backup_create' %}"><i class="fa-solid fa-shield-halved"></i><span>Sauvegarde</span></a>
+        <a class="nav-link {% if active_page == 'utilisateurs' %}active{% endif %}" href="{% url 'utilisateur_create' %}"><i class="fa-solid fa-user-gear"></i><span>Utilisateurs</span></a>
+    </nav>
+
+    <div class="mt-auto p-3 border-top border-secondary-subtle border-opacity-25">
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="btn btn-link nav-link text-danger-emphasis p-0 text-decoration-none"><i class="fa-solid fa-right-from-bracket"></i><span>Se déconnecter</span></button></form>
+    </div>
+</div>

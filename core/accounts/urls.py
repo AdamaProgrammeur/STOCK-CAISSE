@@ -1,36 +1,83 @@
 from django.urls import path
-from rest_framework_simplejwt.views import TokenRefreshView
 
 from .views import (
     LoginView,
+    CurrentUserView,
     UserListView,
     UserCreateView,
-    UserDetailView,
+    UserDetailUpdateDeleteView,
+    ResetUserPasswordView,
     JournalConnexionListView,
-    LogoutView
+    LogoutView,
 )
 
 
 urlpatterns = [
 
-    # Authentification
-    path("login/", LoginView.as_view(), name="login"),
-    path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    # =====================================================
+    # AUTHENTIFICATION
+    # =====================================================
 
-    # Utilisateurs
-    path("users/", UserListView.as_view(), name="user-list"),
-    path("users/create/", UserCreateView.as_view(), name="user-create"),
-    path("users/<int:pk>/", UserDetailView.as_view(), name="user-detail"),
-   path(
-    "logout/",
-    LogoutView.as_view(),
-    name="logout"
-),
+    path(
+        "login/",
+        LoginView.as_view(),
+        name="login"
+    ),
 
-    # Historique des connexions
+    path(
+        "logout/",
+        LogoutView.as_view(),
+        name="logout"
+    ),
+
+
+    # =====================================================
+    # UTILISATEUR CONNECTÉ
+    # =====================================================
+
+    path(
+        "users/me/",
+        CurrentUserView.as_view(),
+        name="current-user"
+    ),
+
+
+    # =====================================================
+    # UTILISATEURS
+    # =====================================================
+
+    path(
+        "users/",
+        UserListView.as_view(),
+        name="users"
+    ),
+
+    path(
+        "users/create/",
+        UserCreateView.as_view(),
+        name="user-create"
+    ),
+
+    path(
+        "users/<int:pk>/",
+        UserDetailUpdateDeleteView.as_view(),
+        name="user-detail"
+    ),
+
+    path(
+        "users/<int:pk>/reset-password/",
+        ResetUserPasswordView.as_view(),
+        name="reset-user-password"
+    ),
+
+
+    # =====================================================
+    # JOURNAL CONNEXIONS
+    # =====================================================
+
     path(
         "login-history/",
         JournalConnexionListView.as_view(),
-        name="login-history",
+        name="login-history"
     ),
 ]

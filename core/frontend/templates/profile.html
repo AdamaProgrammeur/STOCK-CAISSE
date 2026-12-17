@@ -1,0 +1,453 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- =====================================================
+         EN-TÊTE
+    ====================================================== -->
+
+    <div class="mb-4">
+
+        <h1 class="h4 mb-1">
+            Mon profil
+        </h1>
+
+
+    </div>
+
+
+    <div class="row g-4">
+
+        <!-- =================================================
+             CARTE UTILISATEUR
+        ================================================== -->
+
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body text-center p-4">
+
+                    <!-- Avatar -->
+
+                    <div
+                        id="profileAvatar"
+                        class="rounded-circle mx-auto mb-3
+                               d-flex align-items-center
+                               justify-content-center
+                               text-white fw-bold"
+                        style="
+                            width:110px;
+                            height:110px;
+                            font-size:2rem;
+                            background:linear-gradient(
+                                135deg,
+                                #2563EB,
+                                #7C5CF5
+                            );
+                        "
+                    >
+
+                        {% if user.first_name and user.last_name %}
+
+                            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+
+                        {% elif user.first_name %}
+
+                            {{ user.first_name|first|upper }}
+
+                        {% else %}
+
+                            {{ user.username|first|upper }}
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Nom -->
+
+                    <h3 class="h5 mb-1">
+
+                        {% if user.get_full_name %}
+
+                            {{ user.get_full_name }}
+
+                        {% else %}
+
+                            {{ user.username }}
+
+                        {% endif %}
+
+                    </h3>
+
+
+                    <!-- Rôle -->
+
+                    <div class="text-secondary mb-3"
+                         style="font-size:.82rem;">
+
+                        {% if user.role == "ADMIN" %}
+
+                            Administrateur
+
+                        {% elif user.role == "GERANT" %}
+
+                            Gérant
+
+                        {% elif user.role == "CAISSIER" %}
+
+                            Caissier
+
+                        {% else %}
+
+                            {{ user.role|default:"Utilisateur" }}
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Statut -->
+
+                    {% if user.is_active %}
+
+                        <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">
+
+                            <i class="fa-solid fa-circle me-1"
+                               style="font-size:7px;"></i>
+
+                            Compte actif
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge rounded-pill bg-danger-subtle text-danger px-3 py-2">
+
+                            <i class="fa-solid fa-circle me-1"
+                               style="font-size:7px;"></i>
+
+                            Compte désactivé
+
+                        </span>
+
+                    {% endif %}
+
+
+                    <!-- Username -->
+
+                    <div class="mt-4 pt-3 border-top">
+
+                        <div class="text-secondary"
+                             style="font-size:.72rem;">
+                            Nom d'utilisateur
+                        </div>
+
+                        <div class="fw-semibold mt-1">
+                            {{ user.username }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             INFORMATIONS PERSONNELLES
+        ================================================== -->
+
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white border-0 pt-4 px-4">
+
+                    <h2 class="h6 mb-1">
+                        Informations personnelles
+                    </h2>
+
+
+                </div>
+
+
+                <div class="card-body px-4 pb-4">
+
+                    <div class="row g-3">
+
+                        <!-- Prénom -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold"
+                                   style="font-size:.82rem;">
+
+                                Prénom
+
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ user.first_name|default:'' }}"
+                                readonly
+                            >
+
+                        </div>
+
+
+                        <!-- Nom -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold"
+                                   style="font-size:.82rem;">
+
+                                Nom
+
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ user.last_name|default:'' }}"
+                                readonly
+                            >
+
+                        </div>
+
+
+                        <!-- Username -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold"
+                                   style="font-size:.82rem;">
+
+                                Nom d'utilisateur
+
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ user.username|default:'' }}"
+                                readonly
+                            >
+
+                        </div>
+
+
+                        <!-- Email -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold"
+                                   style="font-size:.82rem;">
+
+                                Adresse email
+
+                            </label>
+
+                            <input
+                                type="email"
+                                class="form-control"
+                                value="{{ user.email|default:'' }}"
+                                readonly
+                            >
+
+                        </div>
+
+
+                        <!-- Téléphone -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold"
+                                   style="font-size:.82rem;">
+
+                                Téléphone
+
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ user.telephone|default:'' }}"
+                                readonly
+                            >
+
+                        </div>
+
+
+                        <!-- Rôle -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold"
+                                   style="font-size:.82rem;">
+
+                                Rôle
+
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{% if user.role == 'ADMIN' %}Administrateur{% elif user.role == 'GERANT' %}Gérant{% elif user.role == 'CAISSIER' %}Caissier{% else %}{{ user.role|default:'Utilisateur' }}{% endif %}"
+                                readonly
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 SÉCURITÉ
+            ================================================== -->
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white border-0 pt-4 px-4">
+
+                    <h2 class="h6 mb-1">
+                        Sécurité du compte
+                    </h2>
+
+
+                </div>
+
+
+                <div class="card-body px-4 pb-4">
+
+                    <div
+                        class="d-flex align-items-center
+                               justify-content-between
+                               gap-3"
+                    >
+
+                        <div>
+
+                            <div class="fw-semibold"
+                                 style="font-size:.85rem;">
+
+                                Mot de passe
+
+                            </div>
+
+                        </div>
+
+
+                        <button
+                            type="button"
+                            id="btnModifierMotDePasse"
+                            class="btn btn-outline-primary btn-sm"
+                        >
+
+                            <i class="fa-solid fa-key me-1"></i>
+
+                            Modifier
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     MODAL MOT DE PASSE
+========================================================== -->
+
+<div
+    class="modal fade"
+    id="modalMotDePasse"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Modifier le mot de passe
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <div class="alert alert-info"
+                     style="font-size:.8rem;">
+
+                    <i class="fa-solid fa-circle-info me-1"></i>
+
+                    La modification du mot de passe
+                    sera disponible dans la gestion
+                    de votre compte.
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal"
+                >
+                    Fermer
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="{% static 'js/profil.js' %}"></script>
+
+{% endblock %}
+

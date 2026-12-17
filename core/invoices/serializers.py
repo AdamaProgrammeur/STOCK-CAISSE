@@ -2,15 +2,15 @@ from rest_framework import serializers
 
 from .models import (
     Facture,
-    ParametreFacture
+    ParametreFacture,
 )
+
 
 class ParametreFactureSerializer(
     serializers.ModelSerializer
 ):
 
     class Meta:
-
         model = ParametreFacture
 
         fields = [
@@ -24,6 +24,12 @@ class ParametreFactureSerializer(
             "created_at",
         ]
 
+        read_only_fields = [
+            "id",
+            "created_at",
+        ]
+
+
 class FactureSerializer(
     serializers.ModelSerializer
 ):
@@ -33,34 +39,17 @@ class FactureSerializer(
         read_only=True
     )
 
+    client_nom = serializers.SerializerMethodField()
 
-    client_nom = serializers.CharField(
-        source="client.nom",
+    statut_display = serializers.CharField(
+        source="get_statut_display",
         read_only=True
     )
-
-
-    caissier_nom = serializers.CharField(
-        source="vente.caissier.username",
-        read_only=True
-    )
-
-
-    mode_paiement = serializers.CharField(
-        source="vente.mode_paiement.nom",
-        read_only=True
-    )
-
-
-    lignes = serializers.SerializerMethodField()
-
 
     class Meta:
-
         model = Facture
 
         fields = [
-
             "id",
             "numero",
 
@@ -70,66 +59,35 @@ class FactureSerializer(
             "client",
             "client_nom",
 
-            "caissier_nom",
+            "sous_total",
+            "remise",
+            "total",
 
-            "mode_paiement",
-
-            "montant_total",
+            "montant_paye",
+            "reste",
 
             "statut",
+            "statut_display",
 
-            "lignes",
+            "utilisateur",
+            "notes",
 
             "created_at",
-
+            "updated_at",
         ]
 
-
-    def get_lignes(self, obj):
-
-        return [
-            {
-                "produit": ligne.produit.nom,
-
-                "quantite": ligne.quantite,
-
-                "prix_unitaire": ligne.prix_unitaire,
-
-                "sous_total": ligne.sous_total,
-            }
-
-            for ligne in obj.vente.lignes.all()
+        read_only_fields = [
+            "numero",
+            "reste",
+            "statut",
+            "utilisateur",
+            "created_at",
+            "updated_at",
         ]
 
-"""{
-    "numero": "FAC-2026-000001",
+    def get_client_nom(self, obj):
 
-    "vente_numero": "V-2026-000001",
+        if not obj.client:
+            return ""
 
-    "caissier_nom": "ali",
-
-    "mode_paiement": "Espèces",
-
-    "montant_total": 6000,
-
-    "statut": "PAYEE",
-
-    "lignes": [
-
-        {
-            "produit": "Coca Cola",
-            "quantite": 2,
-            "prix_unitaire": 500,
-            "sous_total": 1000
-        },
-
-        {
-            "produit": "Riz 5kg",
-            "quantite": 1,
-            "prix_unitaire": 5000,
-            "sous_total": 5000
-        }
-
-    ]
-}"""
-
+        return str(obj.client)  

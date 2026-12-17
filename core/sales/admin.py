@@ -6,6 +6,7 @@ from .models import (
     LigneVente
 )
 
+
 @admin.register(ModePaiement)
 class ModePaiementAdmin(admin.ModelAdmin):
 
@@ -16,15 +17,14 @@ class ModePaiementAdmin(admin.ModelAdmin):
         "created_at",
     )
 
-
     list_filter = (
         "actif",
     )
 
-
     search_fields = (
         "nom",
     )
+
 
 @admin.register(Vente)
 class VenteAdmin(admin.ModelAdmin):
@@ -38,23 +38,21 @@ class VenteAdmin(admin.ModelAdmin):
         "created_at",
     )
 
-
     list_filter = (
         "statut",
         "mode_paiement",
         "created_at",
     )
 
-
     search_fields = (
         "numero",
         "caissier__username",
     )
 
-
     readonly_fields = (
         "created_at",
     )
+
 
 @admin.register(LigneVente)
 class LigneVenteAdmin(admin.ModelAdmin):
@@ -66,7 +64,6 @@ class LigneVenteAdmin(admin.ModelAdmin):
         "prix_unitaire",
         "sous_total",
     )
-
 
     search_fields = (
         "produit__nom",

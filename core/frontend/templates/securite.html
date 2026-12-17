@@ -1,0 +1,517 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sécurité{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+
+    <div>
+        <h1 class="h4 mb-1">Sécurité</h1>
+
+    </div>
+
+    <button
+        type="button"
+        class="btn btn-primary"
+        id="btnBackup"
+    >
+        <i class="fa-solid fa-database me-1"></i>
+        Lancer une sauvegarde
+    </button>
+
+</div>
+
+
+<!-- =====================================================
+     STATISTIQUES
+===================================================== -->
+
+<div class="row g-3 mb-4">
+
+    <!-- Dernière sauvegarde -->
+    <div class="col-6 col-lg-3">
+
+        <div class="card h-100">
+
+            <div class="card-body">
+
+                <div class="sp-stat-icon sp-icon-success mb-3">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+
+                <div class="text-secondary small">
+                    Dernière sauvegarde
+                </div>
+
+                <div
+                    class="h6 mt-2 mb-0"
+                    id="lastBackup"
+                >
+                    Aucune
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Nombre sauvegardes -->
+    <div class="col-6 col-lg-3">
+
+        <div class="card h-100">
+
+            <div class="card-body">
+
+                <div class="sp-stat-icon sp-icon-primary mb-3">
+                    <i class="fa-solid fa-database"></i>
+                </div>
+
+                <div class="text-secondary small">
+                    Sauvegardes stockées
+                </div>
+
+                <div
+                    class="h4 mt-1 mb-0"
+                    id="backupCount"
+                >
+                    0
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Tentatives -->
+    <div class="col-6 col-lg-3">
+
+        <div class="card h-100">
+
+            <div class="card-body">
+
+                <div class="sp-stat-icon sp-icon-warning mb-3">
+                    <i class="fa-solid fa-user-lock"></i>
+                </div>
+
+                <div class="text-secondary small">
+                    Tentatives échouées
+                </div>
+
+                <div
+                    class="h4 mt-1 mb-0"
+                    id="failedAttempts"
+                >
+                    0
+                </div>
+
+                <div
+                    class="text-secondary"
+                    style="font-size:.7rem;"
+                >
+                    Dernières 24 heures
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Actions -->
+    <div class="col-6 col-lg-3">
+
+        <div class="card h-100">
+
+            <div class="card-body">
+
+                <div class="sp-stat-icon sp-icon-violet mb-3">
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+
+                <div class="text-secondary small">
+                    Actions journalisées
+                </div>
+
+                <div
+                    class="h4 mt-1 mb-0"
+                    id="actionsCount"
+                >
+                    0
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     CONTENU
+===================================================== -->
+
+<div class="row g-3">
+
+
+    <!-- =================================================
+         JOURNAL
+    ================================================== -->
+
+    <div class="col-lg-8">
+
+        <div class="card">
+
+            <div class="card-header bg-white border-0 pt-3">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <h3 class="h6 mb-0">
+                            Journal système
+                        </h3>
+
+                        <div
+                            class="text-secondary"
+                            style="font-size:.72rem;"
+                        >
+                            Activités récentes
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="btn btn-sm btn-light"
+                        id="btnRefreshLogs"
+                        type="button"
+                        title="Actualiser"
+                    >
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table table-hover mb-0 align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>Utilisateur</th>
+                            <th>Action</th>
+                            <th>Module</th>
+                            <th>Adresse IP</th>
+                            <th>Date</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="logsTableBody">
+
+                        <tr>
+
+                            <td
+                                colspan="5"
+                                class="text-center text-secondary py-5"
+                            >
+
+                                <div class="spinner-border spinner-border-sm me-2"></div>
+
+                                Chargement du journal...
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =================================================
+         SAUVEGARDES
+    ================================================== -->
+
+    <div class="col-lg-4">
+
+        <div class="card">
+
+            <div class="card-header bg-white border-0 pt-3">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <h3 class="h6 mb-0">
+                            Sauvegardes
+                        </h3>
+
+                        <div
+                            class="text-secondary"
+                            style="font-size:.72rem;"
+                        >
+                            Copies de la base de données
+                        </div>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-light"
+                        id="btnRefreshBackups"
+                        title="Actualiser"
+                    >
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="card-body">
+
+                <div id="backupsContainer">
+
+                    <div class="text-center text-secondary py-4">
+
+                        <div class="spinner-border spinner-border-sm me-2"></div>
+
+                        Chargement...
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     MODAL CONFIRMATION SAUVEGARDE
+===================================================== -->
+
+<div
+    class="modal fade"
+    id="backupModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+
+                    <i class="fa-solid fa-database me-2"></i>
+
+                    Nouvelle sauvegarde
+
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <div class="text-center py-3">
+
+                    <div
+                        class="sp-stat-icon sp-icon-success mx-auto mb-3"
+                    >
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+
+
+                    <h5>
+                        Créer une sauvegarde ?
+                    </h5>
+
+
+                    <p class="text-secondary mb-0">Une copie sera ajoutée à l'historique.</p>
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-light"
+                    data-bs-dismiss="modal"
+                >
+                    Annuler
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="confirmBackup"
+                >
+
+                    <i class="fa-solid fa-database me-1"></i>
+
+                    Créer la sauvegarde
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     MODAL CONFIRMATION RESTAURATION
+===================================================== -->
+
+<div
+    class="modal fade"
+    id="restoreBackupModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+
+                    <i class="fa-solid fa-rotate-left me-2"></i>
+
+                    Restaurer une sauvegarde
+
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <div class="alert alert-warning">
+
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+
+                    <strong>Attention</strong>
+
+                    <div class="mt-2">
+
+                        La restauration va remplacer les données
+                        actuelles par celles de cette sauvegarde.
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="border rounded p-3"
+                    id="restoreBackupInfo"
+                >
+
+                    Sauvegarde sélectionnée
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-light"
+                    data-bs-dismiss="modal"
+                >
+                    Annuler
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn btn-danger"
+                    id="confirmRestore"
+                >
+
+                    <i class="fa-solid fa-rotate-left me-1"></i>
+
+                    Restaurer
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="{% static 'js/securite.js' %}"></script>
+
+{% endblock %}

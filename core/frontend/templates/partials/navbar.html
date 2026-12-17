@@ -1,0 +1,231 @@
+<nav
+    class="sp-navbar navbar navbar-expand d-flex align-items-center justify-content-between px-3 px-lg-4 sticky-top"
+>
+
+    <!-- =====================================================
+         GAUCHE
+    ====================================================== -->
+
+    <div class="d-flex align-items-center gap-3">
+
+        <!-- Bouton mobile -->
+        <button
+            class="btn btn-icon d-lg-none"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#spSidebarOffcanvas"
+        >
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <a href="{% url 'dashboard' %}" class="sp-header-brand text-decoration-none d-flex align-items-center gap-3">
+            <span class="sp-header-mark"><i class="fa-solid fa-store" aria-hidden="true"></i></span>
+            <span class="sp-header-shop d-none d-sm-block">
+                <strong>Ma Cave</strong>
+                <small>Gestion des boissons</small>
+            </span>
+        </a>
+
+        <div class="sp-navbar-page d-none d-lg-flex flex-column justify-content-center">
+            <span>ESPACE DE GESTION</span>
+            <strong>{% if active_page == 'dashboard' %}Tableau de bord{% elif active_page == 'pos' %}Caisse{% elif active_page == 'stock' %}Gestion du stock{% elif active_page == 'produits' %}Mes boissons{% elif active_page == 'achats' %}Achats et réapprovisionnement{% elif active_page == 'sales_history' %}Historique des ventes{% elif active_page == 'clients' %}Clients{% elif active_page == 'fournisseurs' %}Fournisseurs{% elif active_page == 'rapports' %}Rapports{% elif active_page == 'factures' %}Factures{% elif active_page == 'categories' %}Familles de boissons{% elif active_page == 'parametres' %}Paramètres{% elif active_page == 'securite' %}Sauvegarde{% elif active_page == 'utilisateurs' %}Utilisateurs{% else %}Gestion de la cave{% endif %}</strong>
+        </div>
+
+
+        <!-- Recherche -->
+        <form
+            class="d-none d-xxl-block"
+            method="get"
+            action="{% url 'search' %}"
+        >
+
+            <div
+                class="input-group"
+                style="width:230px;"
+            >
+
+                <span
+                    class="input-group-text bg-white border-end-0"
+                >
+                    <i
+                        class="fa-solid fa-magnifying-glass text-secondary"
+                    ></i>
+                </span>
+
+                <input
+                    type="search"
+                    name="q"
+                    class="form-control border-start-0"
+                    placeholder="Rechercher..."
+                >
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- =====================================================
+         DROITE
+    ====================================================== -->
+
+    <div class="sp-navbar-actions d-flex align-items-center gap-3">
+
+        <!-- =================================================
+             UTILISATEUR CONNECTÉ
+        ================================================== -->
+
+        <div class="dropdown">
+
+            <button
+                class="btn btn-light border d-flex align-items-center gap-2 rounded-3 py-1 px-2"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+            >
+
+                <!-- =========================================
+                     INITIALES
+                ========================================== -->
+
+                <span
+                    id="navbarUserInitials"
+                    class="rounded-2 d-flex align-items-center justify-content-center text-white fw-bold"
+                    style="
+                        width:34px;
+                        height:34px;
+                        font-size:.7rem;
+                        background:linear-gradient(
+                            135deg,
+                            #2563EB,
+                            #7C5CF5
+                        );
+                    "
+                >
+                    ...
+                </span>
+
+
+                <!-- =========================================
+                     INFORMATIONS
+                ========================================== -->
+
+                <span
+                    class="d-none d-md-block text-start lh-sm"
+                >
+
+                    <!-- Nom -->
+                    <span
+                        id="navbarUserName"
+                        class="d-block fw-bold"
+                        style="font-size:.78rem;"
+                    >
+                        Chargement...
+                    </span>
+
+
+                    <!-- Rôle -->
+                    <span
+                        id="navbarUserRole"
+                        class="d-block text-secondary"
+                        style="font-size:.68rem;"
+                    >
+                        Utilisateur
+                    </span>
+
+                </span>
+
+
+                <!-- Chevron -->
+
+                <i
+                    class="fa-solid fa-chevron-down text-secondary"
+                    style="font-size:.6rem;"
+                ></i>
+
+            </button>
+
+
+            <!-- =================================================
+                 MENU UTILISATEUR
+            ================================================== -->
+
+            <ul
+                class="dropdown-menu dropdown-menu-end shadow-sm"
+            >
+
+                <!-- Profil -->
+
+                <li>
+
+                    <a
+                        class="dropdown-item"
+                        href="{% url 'profil' %}"
+                    >
+
+                        <i
+                            class="fa-regular fa-user me-2"
+                        ></i>
+
+                        Mon profil
+
+                    </a>
+
+                </li>
+
+
+                <!-- Paramètres -->
+
+                <li>
+
+                    <a
+                        class="dropdown-item"
+                        href="{% url 'parametres_update' %}"
+                    >
+
+                        <i
+                            class="fa-solid fa-gear me-2"
+                        ></i>
+
+                        Paramètres
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <hr class="dropdown-divider">
+
+                </li>
+
+
+                <!-- Déconnexion -->
+
+                <li>
+
+                    <button
+                        type="button"
+                        id="navbarLogoutBtn"
+                        class="dropdown-item text-danger"
+                    >
+
+                        <i
+                            class="fa-solid fa-right-from-bracket me-2"
+                        ></i>
+
+                        Déconnexion
+
+                    </button>
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</nav>

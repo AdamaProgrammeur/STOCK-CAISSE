@@ -1,0 +1,515 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Clients{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+<!-- =====================================================
+     EN-TÊTE
+===================================================== -->
+
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+
+    <div>
+        <h1 class="h4 mb-1">
+            <i class="fa-solid fa-users me-2"></i>
+            Clients
+        </h1>
+
+    </div>
+
+    <button
+        type="button"
+        class="btn btn-primary"
+        id="btnNouveauClient"
+    >
+        <i class="fa-solid fa-plus me-1"></i>
+        Ajouter un client
+    </button>
+
+</div>
+
+
+<!-- =====================================================
+     MESSAGE
+===================================================== -->
+
+<div id="messageContainer"></div>
+
+
+<!-- =====================================================
+     STATISTIQUES
+===================================================== -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+
+                <div class="sp-stat-icon sp-icon-primary mb-3">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+
+                <div class="text-secondary"
+                     style="font-size:.78rem;font-weight:600;">
+                    Total clients
+                </div>
+
+                <div
+                    class="h4 mt-1 mb-0"
+                    id="totalClients"
+                >
+                    0
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+
+                <div class="sp-stat-icon sp-icon-success mb-3">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+
+                <div class="text-secondary"
+                     style="font-size:.78rem;font-weight:600;">
+                    Clients actifs
+                </div>
+
+                <div
+                    class="h4 mt-1 mb-0"
+                    id="clientsActifs"
+                >
+                    0
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+
+                <div class="sp-stat-icon sp-icon-warning mb-3">
+                    <i class="fa-solid fa-user-clock"></i>
+                </div>
+
+                <div class="text-secondary"
+                     style="font-size:.78rem;font-weight:600;">
+                    Clients inactifs
+                </div>
+
+                <div
+                    class="h4 mt-1 mb-0"
+                    id="clientsInactifs"
+                >
+                    0
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+
+                <div class="sp-stat-icon sp-icon-primary mb-3">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+
+                <div class="text-secondary"
+                     style="font-size:.78rem;font-weight:600;">
+                    Nouveaux clients
+                </div>
+
+                <div
+                    class="h4 mt-1 mb-0"
+                    id="nouveauxClients"
+                >
+                    0
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     LISTE DES CLIENTS
+===================================================== -->
+
+<div class="card">
+
+    <div class="card-header bg-white border-0 pt-3">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2">
+
+            <div>
+                <h3 class="h6 mb-0">
+                    Liste des clients
+                </h3>
+
+            </div>
+
+
+            <div class="d-flex gap-2">
+
+                <select
+                    id="filtreStatutClient"
+                    class="form-select form-select-sm"
+                    style="width:150px;"
+                >
+                    <option value="TOUS">
+                        Tous
+                    </option>
+
+                    <option value="ACTIFS">
+                        Actifs
+                    </option>
+
+                    <option value="INACTIFS">
+                        Inactifs
+                    </option>
+
+                </select>
+
+
+                <input
+                    type="search"
+                    id="searchClient"
+                    class="form-control form-control-sm"
+                    placeholder="Rechercher..."
+                    style="width:220px;"
+                >
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="table-responsive">
+
+        <table class="table table-hover mb-0 align-middle">
+
+            <thead>
+
+                <tr>
+
+                    <th>Client</th>
+
+                    <th>Téléphone</th>
+
+                    <th>Email</th>
+
+                    <th>Adresse</th>
+
+                    <th>Ville</th>
+
+                    <th>Statut</th>
+
+                    <th class="text-end">
+                        Actions
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="clientsTableBody">
+
+                <tr>
+
+                    <td
+                        colspan="7"
+                        class="text-center py-5 text-secondary"
+                    >
+
+                        <div class="spinner-border spinner-border-sm me-2">
+                        </div>
+
+                        Chargement des clients...
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</div>
+
+<!-- =====================================================
+     MODAL AJOUT / MODIFICATION
+===================================================== -->
+
+<div
+    class="modal fade"
+    id="clientModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+<div class="modal-dialog">
+
+    <form
+        id="clientForm"
+        class="modal-content"
+    >
+
+        <div class="modal-header">
+
+            <h5
+                class="modal-title"
+                id="clientModalTitle"
+            >
+                Nouveau client
+            </h5>
+
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+            ></button>
+
+        </div>
+
+
+        <div class="modal-body">
+
+            <input
+                type="hidden"
+                id="clientId"
+            >
+
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+                    Nom
+                </label>
+
+                <input
+                    type="text"
+                    id="clientNom"
+                    class="form-control"
+                    maxlength="150"
+                    required
+                >
+
+            </div>
+
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+                    Téléphone
+                </label>
+
+                <input
+                    type="tel"
+                    id="clientTelephone"
+                    class="form-control"
+                    maxlength="30"
+                >
+
+            </div>
+
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    id="clientEmail"
+                    class="form-control"
+                >
+
+            </div>
+
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+                    Adresse
+                </label>
+
+                <input
+                    type="text"
+                    id="clientAdresse"
+                    class="form-control"
+                    maxlength="255"
+                >
+
+            </div>
+
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+                    Ville
+                </label>
+
+                <input
+                    type="text"
+                    id="clientVille"
+                    class="form-control"
+                    maxlength="100"
+                >
+
+            </div>
+
+
+            <div
+                class="form-check"
+                id="clientActifContainer"
+            >
+
+                <input
+                    type="checkbox"
+                    class="form-check-input"
+                    id="clientActif"
+                    checked
+                >
+
+                <label
+                    class="form-check-label"
+                    for="clientActif"
+                >
+                    Client actif
+                </label>
+
+            </div>
+
+        </div>
+
+
+        <div class="modal-footer">
+
+            <button
+                type="button"
+                class="btn btn-outline-secondary"
+                data-bs-dismiss="modal"
+            >
+                Annuler
+            </button>
+
+            <button
+                type="submit"
+                class="btn btn-primary"
+                id="btnEnregistrerClient"
+            >
+                <i class="fa-solid fa-save me-1"></i>
+                Enregistrer
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+</div>
+
+<!-- =====================================================
+     MODAL DÉTAIL CLIENT
+===================================================== -->
+
+<div
+    class="modal fade"
+    id="clientDetailModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+<div class="modal-dialog">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h5 class="modal-title">
+                <i class="fa-solid fa-user me-2"></i>
+                Détail du client
+            </h5>
+
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+            ></button>
+
+        </div>
+
+
+        <div class="modal-body">
+
+            <div
+                id="clientDetailContent"
+                class="py-2"
+            >
+
+                <div class="text-center py-4">
+
+                    <div class="spinner-border">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="modal-footer">
+
+            <button
+                type="button"
+                class="btn btn-outline-secondary"
+                data-bs-dismiss="modal"
+            >
+                Fermer
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+<!-- =====================================================
+     SCRIPT
+===================================================== -->
+
+{% load static %}
+
+<script src="{% static 'js/clients.js' %}"></script>
+
+{% endblock %}

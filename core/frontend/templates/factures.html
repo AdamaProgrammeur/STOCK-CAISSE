@@ -1,0 +1,264 @@
+{# templates/factures.html #}
+{% extends "base.html" %}
+
+{% block title %}Factures{% endblock %}
+
+{% block content %}
+
+<!-- =====================================================
+     EN-TÊTE
+===================================================== -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+
+    <div>
+        <h1 class="h4 mb-1">
+            <i class="fa-solid fa-file-invoice me-2"></i>Factures
+        </h1>
+        <div class="text-secondary">{{ factures.paginator.count|default:"0" }} facture{{ factures.paginator.count|pluralize }}</div>
+    </div>
+
+    <a href="{% url 'pos' %}" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-1"></i>Nouvelle facture
+    </a>
+
+</div>
+
+
+<!-- =====================================================
+     FILTRES
+===================================================== -->
+<div class="card mb-3">
+    <div class="card-body py-3">
+
+        <form method="get" class="row g-2 align-items-center">
+
+            <!-- Recherche -->
+            <div class="col-12 col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-light">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input type="search" name="q" class="form-control"
+                           placeholder="N° facture..."
+                           value="{{ request.GET.q|default:'' }}">
+                </div>
+            </div>
+
+            <!-- Date début -->
+            <div class="col-6 col-md-2">
+                <input type="date" name="date_debut" class="form-control"
+                       value="{{ request.GET.date_debut|default:'' }}">
+            </div>
+
+            <!-- Date fin -->
+            <div class="col-6 col-md-2">
+                <input type="date" name="date_fin" class="form-control"
+                       value="{{ request.GET.date_fin|default:'' }}">
+            </div>
+
+            <!-- Statut -->
+            <div class="col-6 col-md-2">
+                <select name="statut" class="form-select">
+                    <option value="">Tous les statuts</option>
+                    <option value="PAYEE"     {% if request.GET.statut == "PAYEE" %}selected{% endif %}>Payée</option>
+                    <option value="IMPAYEE"   {% if request.GET.statut == "IMPAYEE" %}selected{% endif %}>Impayée</option>
+                    <option value="PARTIELLE" {% if request.GET.statut == "PARTIELLE" %}selected{% endif %}>Partiellement payée</option>
+                    <option value="ANNULEE"   {% if request.GET.statut == "ANNULEE" %}selected{% endif %}>Annulée</option>
+                </select>
+            </div>
+
+            <!-- Boutons -->
+            <div class="col-6 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-fill">
+                    <i class="fa-solid fa-filter me-1"></i>Filtrer
+                </button>
+                <a href="{% url 'factures' %}" class="btn btn-outline-secondary"
+                   title="Réinitialiser les filtres">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+<!-- =====================================================
+     LISTE DES FACTURES
+     - toutes les colonnes tiennent dans la largeur (compact)
+     - l'en-tête reste fixe quand on défile la liste
+     - la colonne Actions reste toujours visible à droite
+===================================================== -->
+<div class="card">
+
+    <div class="card-header bg-white border-0 pt-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <h3 class="h6 mb-0">
+                <i class="fa-solid fa-list me-1"></i>Liste des factures
+            </h3>
+            <span class="badge bg-light text-dark">
+                {{ factures.paginator.count|default:"0" }}
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive sp-table-wrap">
+
+        <table class="table table-hover mb-0 align-middle sp-table">
+
+            <thead>
+                <tr>
+                    <th>N° Facture</th>
+                    <th>Client</th>
+                    <th>Vente</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">Payé</th>
+                    <th class="text-end">Reste</th>
+                    <th>Statut</th>
+                    <th>Date</th>
+                    <th class="text-end col-actions">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for f in factures %}
+                <tr>
+
+                    <!-- N° -->
+                    <td class="fw-bold">#{{ f.numero }}</td>
+
+                    <!-- Client -->
+                    <td class="col-client">
+                        {% if f.client %}
+                            {{ f.client }}
+                        {% else %}
+                            <span class="text-secondary">Client de passage</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Vente -->
+                    <td>
+                        {% if f.vente %}
+                            <span class="text-secondary">Vente #{{ f.vente.id }}</span>
+                        {% else %}
+                            <span class="text-secondary">—</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Total -->
+                    <td class="text-end fw-bold">{{ f.total|default:0|floatformat:"0g" }} F</td>
+
+                    <!-- Payé -->
+                    <td class="text-end">{{ f.montant_paye|default:0|floatformat:"0g" }} F</td>
+
+                    <!-- Reste -->
+                    <td class="text-end">
+                        {% if f.reste > 0 %}
+                            <span class="text-danger fw-semibold">{{ f.reste|floatformat:"0g" }} F</span>
+                        {% else %}
+                            <span class="text-success">0 F</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Statut -->
+                    <td>
+                        {% if f.statut == "PAYEE" %}
+                            <span class="badge bg-success">Payée</span>
+                        {% elif f.statut == "PARTIELLE" %}
+                            <span class="badge bg-warning text-dark" title="Partiellement payée">Partielle</span>
+                        {% elif f.statut == "IMPAYEE" %}
+                            <span class="badge bg-danger">Impayée</span>
+                        {% elif f.statut == "ANNULEE" %}
+                            <span class="badge bg-secondary">Annulée</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ f.get_statut_display }}</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        {% if f.created_at %}
+                            {{ f.created_at|date:"d/m/Y" }}
+                            <small class="text-secondary ms-1">{{ f.created_at|date:"H:i" }}</small>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <!-- Actions -->
+                    <td class="text-end col-actions">
+                        <a href="{% url 'facture-detail-page' f.id %}"
+                           class="btn btn-sm btn-light border" title="Voir la facture">
+                            <i class="fa-solid fa-eye"></i>
+                        </a>
+                        <a href="{% url 'facture-pdf' f.id %}"
+                           class="btn btn-sm btn-danger" title="Télécharger la facture PDF"
+                           target="_blank">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center text-secondary py-5">
+                        <div class="mb-2"><i class="fa-solid fa-file-invoice fa-2x"></i></div>
+                        <div class="fw-semibold">Aucune facture trouvée</div>
+                        <small>Aucune facture ne correspond aux critères sélectionnés.</small>
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- =====================================================
+         PAGINATION (toujours visible sous la liste)
+    ===================================================== -->
+    {% if factures.paginator.num_pages > 1 %}
+    <div class="card-body d-flex justify-content-between align-items-center border-top">
+
+        <div class="text-secondary" style="font-size:.78rem;">
+            Page {{ factures.number }} sur {{ factures.paginator.num_pages }}
+        </div>
+
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+
+                {% if factures.has_previous %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ factures.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.date_debut %}&date_debut={{ request.GET.date_debut }}{% endif %}{% if request.GET.date_fin %}&date_fin={{ request.GET.date_fin }}{% endif %}{% if request.GET.statut %}&statut={{ request.GET.statut }}{% endif %}">&laquo;</a>
+                </li>
+                {% endif %}
+
+                {% for num in factures.paginator.page_range %}
+                <li class="page-item {% if num == factures.number %}active{% endif %}">
+                    <a class="page-link"
+                       href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.date_debut %}&date_debut={{ request.GET.date_debut }}{% endif %}{% if request.GET.date_fin %}&date_fin={{ request.GET.date_fin }}{% endif %}{% if request.GET.statut %}&statut={{ request.GET.statut }}{% endif %}">{{ num }}</a>
+                </li>
+                {% endfor %}
+
+                {% if factures.has_next %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ factures.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.date_debut %}&date_debut={{ request.GET.date_debut }}{% endif %}{% if request.GET.date_fin %}&date_fin={{ request.GET.date_fin }}{% endif %}{% if request.GET.statut %}&statut={{ request.GET.statut }}{% endif %}">&raquo;</a>
+                </li>
+                {% endif %}
+
+            </ul>
+        </nav>
+
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

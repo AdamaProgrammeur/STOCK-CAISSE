@@ -1,0 +1,512 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+Achats
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- =====================================================
+         EN-TÊTE
+    ===================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+
+        <div>
+            <h1 class="h4 mb-1">
+                <i class="fa-solid fa-cart-shopping me-1"></i>
+                Achats
+            </h1>
+
+        </div>
+
+        <button
+            type="button"
+            class="btn btn-primary"
+            id="btnNouvelAchat"
+        >
+            <i class="fa-solid fa-plus me-1"></i>
+            Nouvel achat
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         STATISTIQUES
+    ===================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+
+            <div class="card h-100">
+
+                <div class="card-body">
+
+                    <div class="text-secondary small">
+                        Nombre d'achats
+                    </div>
+
+                    <div
+                        id="nombreAchats"
+                        class="fs-3 fw-bold"
+                    >
+                        0
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-12 col-md-4">
+
+            <div class="card h-100">
+
+                <div class="card-body">
+
+                    <div class="text-secondary small">
+                        Total des achats
+                    </div>
+
+                    <div
+                        id="totalAchats"
+                        class="fs-3 fw-bold"
+                    >
+                        0 F
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-12 col-md-4">
+
+            <div class="card h-100">
+
+                <div class="card-body">
+
+                    <div class="text-secondary small">
+                        Achats en attente
+                    </div>
+
+                    <div
+                        id="achatsEnAttente"
+                        class="fs-3 fw-bold"
+                    >
+                        0
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         RECHERCHE
+    ===================================================== -->
+
+    <div class="card mb-3">
+
+        <div class="card-body">
+
+            <div class="row g-2">
+
+                <div class="col-12 col-md-6">
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+
+                        <input
+                            type="search"
+                            id="searchAchat"
+                            class="form-control"
+                            placeholder="Rechercher par numéro ou fournisseur..."
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         MESSAGES
+    ===================================================== -->
+
+    <div id="messageContainer"></div>
+
+
+    <!-- =====================================================
+         LISTE
+    ===================================================== -->
+
+    <div class="card">
+
+        <div class="card-header bg-white border-0 pt-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h3 class="h6 mb-0">
+
+                    <i class="fa-solid fa-list me-1"></i>
+
+                    Liste des achats
+
+                </h3>
+
+                <span
+                    id="nombreAchatsBadge"
+                    class="badge bg-light text-dark"
+                >
+                    0
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+
+                    <tr>
+
+                        <th>N°</th>
+
+                        <th>Fournisseur</th>
+
+                        <th>Date</th>
+
+                        <th>Montant</th>
+
+                        <th>Statut</th>
+
+                        <th class="text-end">
+                            Actions
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="achatsTableBody">
+
+                    <tr>
+
+                        <td
+                            colspan="6"
+                            class="text-center py-5 text-secondary"
+                        >
+
+                            <div class="spinner-border spinner-border-sm me-2"></div>
+
+                            Chargement...
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     MODAL AJOUT / MODIFICATION
+===================================================== -->
+
+<div
+    class="modal fade"
+    id="achatModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+
+        <div class="modal-content">
+
+
+            <!-- HEADER -->
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="achatModalTitle"
+                >
+                    Nouvel achat
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+            <!-- FORM -->
+
+            <form id="achatForm">
+
+                <div class="modal-body">
+
+
+                    <input
+                        type="hidden"
+                        id="achatId"
+                    >
+
+
+                    <!-- =================================================
+                         INFORMATIONS ACHAT
+                    ================================================== -->
+
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-12 col-md-4">
+
+                            <label class="form-label">
+                                Numéro
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="numeroAchat"
+                                class="form-control"
+                                placeholder="Ex : ACH-001"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-12 col-md-4">
+
+                            <label class="form-label">
+                                Fournisseur
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <select
+                                id="fournisseurAchat"
+                                class="form-select"
+                                required
+                            >
+
+                                <option value="">
+                                    Sélectionner un fournisseur
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-12 col-md-4">
+
+                            <label class="form-label">
+                                Statut
+                            </label>
+
+                            <select
+                                id="statutAchat"
+                                class="form-select"
+                            >
+
+                                <option value="EN_ATTENTE">
+                                    En attente
+                                </option>
+
+                                <option value="RECU">
+                                    Reçu
+                                </option>
+
+                                <option value="ANNULE">
+                                    Annulé
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         PRODUITS
+                    ================================================== -->
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+
+                        <h6 class="mb-0">
+
+                            <i class="fa-solid fa-box me-1"></i>
+
+                            Produits
+
+                        </h6>
+
+
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-outline-primary"
+                            id="btnAjouterLigne"
+                        >
+
+                            <i class="fa-solid fa-plus me-1"></i>
+
+                            Ajouter produit
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="table-responsive">
+
+                        <table class="table table-bordered align-middle">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th style="min-width:250px;">
+                                        Produit
+                                    </th>
+
+                                    <th style="width:140px;">
+                                        Quantité
+                                    </th>
+
+                                    <th style="width:180px;">
+                                        Prix achat
+                                    </th>
+
+                                    <th style="width:180px;">
+                                        Sous-total
+                                    </th>
+
+                                    <th style="width:60px;">
+                                        #
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody id="lignesAchatBody">
+
+                            </tbody>
+
+
+                            <tfoot>
+
+                                <tr>
+
+                                    <td
+                                        colspan="3"
+                                        class="text-end fw-bold"
+                                    >
+                                        Total
+                                    </td>
+
+                                    <td
+                                        id="totalAchatModal"
+                                        class="fw-bold"
+                                    >
+                                        0 F
+                                    </td>
+
+                                    <td></td>
+
+                                </tr>
+
+                            </tfoot>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FOOTER -->
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal"
+                    >
+                        Annuler
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        id="btnEnregistrerAchat"
+                    >
+
+                        <i class="fa-solid fa-save me-1"></i>
+
+                        Enregistrer
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+
+<script src="{% static 'js/achats.js' %}"></script>
+
+{% endblock %}

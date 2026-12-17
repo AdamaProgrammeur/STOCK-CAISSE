@@ -1,6 +1,11 @@
 from rest_framework import serializers
+
 from .models import User, JournalConnexion
 
+
+# =========================================================
+# UTILISATEUR
+# =========================================================
 
 class UserSerializer(serializers.ModelSerializer):
 
@@ -19,23 +24,43 @@ class UserSerializer(serializers.ModelSerializer):
             "is_active",
             "created_at",
             "updated_at",
+            "last_login",
         ]
 
         extra_kwargs = {
             "password": {
-                "write_only": True
+                "write_only": True,
+                "required": False,
             }
         }
 
-
     def create(self, validated_data):
 
-        user = User.objects.create_user(
+        return User.objects.create_user(
             **validated_data
         )
 
-        return user
+    def update(self, instance, validated_data):
 
+        password = validated_data.pop(
+            "password",
+            None
+        )
+
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+
+        if password:
+            instance.set_password(password)
+
+        instance.save()
+
+        return instance
+
+
+# =========================================================
+# HISTORIQUE DES CONNEXIONS
+# =========================================================
 
 class JournalConnexionSerializer(serializers.ModelSerializer):
 
@@ -43,7 +68,6 @@ class JournalConnexionSerializer(serializers.ModelSerializer):
         source="user.username",
         read_only=True
     )
-
 
     class Meta:
 

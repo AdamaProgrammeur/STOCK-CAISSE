@@ -1,26 +1,7 @@
 from django.contrib import admin
 
-from .models import (
-    Facture,
-    ParametreFacture
-)
+from .models import Facture
 
-@admin.register(ParametreFacture)
-class ParametreFactureAdmin(admin.ModelAdmin):
-
-    list_display = (
-        "id",
-        "nom_entreprise",
-        "telephone",
-        "nif",
-        "created_at",
-    )
-
-
-    search_fields = (
-        "nom_entreprise",
-        "telephone",
-    )
 
 @admin.register(Facture)
 class FactureAdmin(admin.ModelAdmin):
@@ -28,26 +9,28 @@ class FactureAdmin(admin.ModelAdmin):
     list_display = (
         "numero",
         "vente",
-        #"client",
-        "montant_total",
+        "client",
+        "total",
+        "montant_paye",
+        "reste",
         "statut",
         "created_at",
     )
-
 
     list_filter = (
         "statut",
         "created_at",
     )
 
-
     search_fields = (
         "numero",
+        "client__nom",
         "vente__numero",
-        #"client__nom",
     )
 
-
     readonly_fields = (
+        "numero",
+        "reste",
         "created_at",
+        "updated_at",
     )

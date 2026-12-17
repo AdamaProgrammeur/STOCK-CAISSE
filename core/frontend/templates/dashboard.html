@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-1">
+    <header class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+        <div>
+            <p class="text-secondary mb-1">{% now "l j F Y" %}</p>
+            <h1 class="mb-1">Bonjour</h1>
+        </div>
+        <a href="{% url 'pos' %}" class="btn btn-primary btn-lg"><i class="fa-solid fa-cash-register me-2" aria-hidden="true"></i>Faire une vente</a>
+    </header>
+
+    <section aria-label="Résumé de la journée" class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <article class="card h-100"><div class="card-body">
+                <div class="sp-stat-icon sp-icon-primary mb-3"><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i></div>
+                <p class="text-secondary fw-semibold mb-1">Ventes du jour</p>
+                <p class="dashboard-number mb-1">{{ ventes_jour_total|floatformat:"0g" }} F</p>
+                <p class="text-secondary mb-0">{{ nombre_ventes_jour }} vente{{ nombre_ventes_jour|pluralize }}</p>
+            </div></article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <article class="card h-100"><div class="card-body">
+                <div class="sp-stat-icon sp-icon-success mb-3"><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i></div>
+                <p class="text-secondary fw-semibold mb-1">Argent encaissé</p>
+                <p class="dashboard-number mb-1">{{ encaisse_jour|floatformat:"0g" }} F</p>
+            </div></article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a href="{% url 'produits_import' %}" class="card h-100 text-decoration-none"><div class="card-body">
+                <div class="sp-stat-icon sp-icon-violet mb-3"><i class="fa-solid fa-bottle-water" aria-hidden="true"></i></div>
+                <p class="text-secondary fw-semibold mb-1">Boissons</p>
+                <p class="dashboard-number mb-1">{{ produits_total }}</p>
+            </div></a>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a href="{% url 'stock' %}" class="card h-100 text-decoration-none"><div class="card-body">
+                <div class="sp-stat-icon {% if stock_faible_count %}sp-icon-warning{% else %}sp-icon-success{% endif %} mb-3"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
+                <p class="text-secondary fw-semibold mb-1">À réapprovisionner</p>
+                <p class="dashboard-number mb-1">{{ stock_faible_count }}</p>
+            </div></a>
+        </div>
+    </section>
+
+    <div class="row g-3">
+        <section class="col-12 col-xl-7" aria-labelledby="stock-alertes-title">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div><h2 class="h5 mb-1" id="stock-alertes-title">Boissons à vérifier</h2></div>
+                    <a href="{% url 'stock' %}" class="btn btn-outline-primary">Voir tout le stock</a>
+                </div>
+                {% if produits_a_commander %}
+                <div class="table-responsive"><table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">Boisson</th><th scope="col">Disponible</th><th scope="col">Seuil minimum</th><th scope="col">Action</th></tr></thead>
+                    <tbody>{% for produit in produits_a_commander %}
+                    <tr><td class="fw-semibold">{{ produit.nom }}</td><td>{% if produit.stock.quantite == 0 %}<span class="badge bg-danger">Rupture</span>{% else %}{{ produit.stock.quantite }} {{ produit.get_unite_display|lower }}{% endif %}</td><td>{{ produit.stock_minimum }}</td><td><a class="btn btn-sm btn-outline-primary" href="{% url 'achats_create' %}">Enregistrer un achat</a></td></tr>
+                    {% endfor %}</tbody>
+                </table></div>
+                {% else %}
+                <div class="card-body py-5 text-center"><div class="sp-stat-icon sp-icon-success mx-auto mb-3"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div><h3 class="h5">Tout va bien</h3><p class="text-secondary mb-0">Aucune boisson n'est sous son seuil minimum.</p></div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="col-12 col-xl-5" aria-labelledby="raccourcis-title">
+            <div class="card h-100"><div class="card-header"><h2 class="h5 mb-1" id="raccourcis-title">Actions rapides</h2></div>
+                <div class="card-body d-grid gap-2">
+                    <a href="{% url 'pos' %}" class="btn btn-primary text-start"><i class="fa-solid fa-cash-register me-2" aria-hidden="true"></i>Faire une vente</a>
+                    <a href="{% url 'stock' %}" class="btn btn-outline-primary text-start"><i class="fa-solid fa-boxes-stacked me-2" aria-hidden="true"></i>Consulter le stock</a>
+                    <a href="{% url 'produits_import' %}" class="btn btn-outline-primary text-start"><i class="fa-solid fa-circle-plus me-2" aria-hidden="true"></i>Ajouter une boisson</a>
+                    <a href="{% url 'achats_create' %}" class="btn btn-outline-primary text-start"><i class="fa-solid fa-truck-ramp-box me-2" aria-hidden="true"></i>Enregistrer un achat</a>
+                    <a href="{% url 'sales_history' %}" class="btn btn-outline-primary text-start"><i class="fa-solid fa-receipt me-2" aria-hidden="true"></i>Consulter les ventes du jour</a>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

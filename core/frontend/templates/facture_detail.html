@@ -1,0 +1,527 @@
+{% extends "base.html" %}
+
+{% block title %}
+Détail facture
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+
+<div>
+    <h1 class="h4 mb-1">
+        <i class="fa-solid fa-file-invoice me-1"></i>
+        Facture {{ facture.numero }}
+    </h1>
+
+    <div class="text-secondary" style="font-size:.8rem;">
+        Détail de la facture
+    </div>
+</div>
+
+<div class="d-flex gap-2">
+
+    <a
+        href="/factures/"
+        class="btn btn-outline-secondary"
+    >
+        <i class="fa-solid fa-arrow-left me-1"></i>
+        Retour
+    </a>
+
+    <button
+        type="button"
+        onclick="window.print()"
+        class="btn btn-primary"
+    >
+        <i class="fa-solid fa-print me-1"></i>
+        Imprimer
+    </button>
+
+</div>
+
+</div>
+
+<!-- INFORMATIONS FACTURE -->
+
+<div class="card mb-3">
+
+<div class="card-header bg-white border-0 pt-3">
+
+    <div class="d-flex justify-content-between align-items-center">
+
+        <h3 class="h6 mb-0">
+            <i class="fa-solid fa-circle-info me-1"></i>
+            Informations de la facture
+        </h3>
+
+        {% if facture.statut == "PAYEE" %}
+
+            <span class="badge sp-success">
+                Payée
+            </span>
+
+        {% elif facture.statut == "PARTIELLE" %}
+
+            <span class="badge sp-warning">
+                Partiellement payée
+            </span>
+
+        {% elif facture.statut == "IMPAYEE" %}
+
+            <span class="badge sp-warning">
+                Impayée
+            </span>
+
+        {% elif facture.statut == "ANNULEE" %}
+
+            <span class="badge sp-danger">
+                Annulée
+            </span>
+
+        {% else %}
+
+            <span class="badge bg-secondary">
+                {{ facture.get_statut_display }}
+            </span>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<div class="card-body">
+
+    <div class="row g-3">
+
+        <!-- NUMERO -->
+        <div class="col-12 col-md-4">
+
+            <div class="text-secondary small">
+                N° Facture
+            </div>
+
+            <div class="fw-bold">
+                #{{ facture.numero }}
+            </div>
+
+        </div>
+
+
+        <!-- DATE -->
+        <div class="col-12 col-md-4">
+
+            <div class="text-secondary small">
+                Date
+            </div>
+
+            <div class="fw-semibold">
+
+                {{ facture.created_at|date:"d/m/Y" }}
+
+                à
+
+                {{ facture.created_at|date:"H:i" }}
+
+            </div>
+
+        </div>
+
+
+        <!-- CLIENT -->
+        <div class="col-12 col-md-4">
+
+            <div class="text-secondary small">
+                Client
+            </div>
+
+            <div class="fw-semibold">
+
+                {% if facture.client %}
+
+                    {{ facture.client.nom_complet|default:facture.client }}
+
+                {% else %}
+
+                    Client de passage
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- VENTE -->
+        <div class="col-12 col-md-4">
+
+            <div class="text-secondary small">
+                Vente associée
+            </div>
+
+            <div class="fw-semibold">
+
+                {% if facture.vente %}
+
+                    Vente #{{ facture.vente.id }}
+
+                {% else %}
+
+                    —
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- MODE PAIEMENT -->
+        <div class="col-12 col-md-4">
+
+            <div class="text-secondary small">
+                Mode de paiement
+            </div>
+
+            <div class="fw-semibold">
+
+                {% if facture.vente and facture.vente.mode_paiement %}
+
+                    {{ facture.vente.mode_paiement.nom }}
+
+                {% else %}
+
+                    —
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- UTILISATEUR -->
+        <div class="col-12 col-md-4">
+
+            <div class="text-secondary small">
+                Créée par
+            </div>
+
+            <div class="fw-semibold">
+
+                {% if facture.utilisateur %}
+
+                    {{ facture.utilisateur }}
+
+                {% elif facture.vente and facture.vente.caissier %}
+
+                    {{ facture.vente.caissier }}
+
+                {% else %}
+
+                    —
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+<!-- ARTICLES -->
+
+<div class="card mb-3">
+
+<div class="card-header bg-white border-0 pt-3">
+
+    <h3 class="h6 mb-0">
+        <i class="fa-solid fa-cart-shopping me-1"></i>
+        Articles
+    </h3>
+
+</div>
+
+
+<div class="table-responsive">
+
+    <table class="table table-hover mb-0 align-middle">
+
+        <thead>
+
+            <tr>
+
+                <th>#</th>
+
+                <th>Produit</th>
+
+                <th class="text-center">
+                    Quantité
+                </th>
+
+                <th class="text-end">
+                    Prix unitaire
+                </th>
+
+                <th class="text-end">
+                    Sous-total
+                </th>
+
+            </tr>
+
+        </thead>
+
+
+        <tbody>
+
+            {% if facture.vente %}
+
+                {% for ligne in facture.vente.lignes.all %}
+
+                <tr>
+
+                    <td>
+                        {{ forloop.counter }}
+                    </td>
+
+                    <td class="fw-semibold">
+
+                        {{ ligne.produit.nom }}
+
+                    </td>
+
+                    <td class="text-center">
+
+                        {{ ligne.quantite }}
+
+                    </td>
+
+                    <td class="text-end">
+
+                        {{ ligne.prix_unitaire }} F
+
+                    </td>
+
+                    <td class="text-end fw-semibold">
+
+                        {{ ligne.sous_total }} F
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td
+                        colspan="5"
+                        class="text-center text-secondary py-4"
+                    >
+
+                        Aucun article dans cette vente.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <tr>
+
+                    <td
+                        colspan="5"
+                        class="text-center text-secondary py-4"
+                    >
+
+                        Aucune vente associée à cette facture.
+
+                    </td>
+
+                </tr>
+
+            {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+</div>
+
+<!-- TOTAUX -->
+
+<div class="row justify-content-end">
+
+<div class="col-12 col-md-5">
+
+    <div class="card">
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between mb-2">
+
+                <span class="text-secondary">
+                    Sous-total
+                </span>
+
+                <span>
+                    {{ facture.sous_total|default:"0" }} F
+                </span>
+
+            </div>
+
+
+            <div class="d-flex justify-content-between mb-2">
+
+                <span class="text-secondary">
+                    Remise
+                </span>
+
+                <span>
+                    {{ facture.remise|default:"0" }} F
+                </span>
+
+            </div>
+
+
+            <hr>
+
+
+            <div class="d-flex justify-content-between mb-2">
+
+                <span class="fw-bold">
+                    Total
+                </span>
+
+                <span class="fw-bold fs-5">
+                    {{ facture.total|default:"0" }} F
+                </span>
+
+            </div>
+
+
+            <div class="d-flex justify-content-between mb-2">
+
+                <span class="text-secondary">
+                    Montant payé
+                </span>
+
+                <span class="text-success fw-semibold">
+                    {{ facture.montant_paye|default:"0" }} F
+                </span>
+
+            </div>
+
+
+            <div class="d-flex justify-content-between">
+
+                <span class="text-secondary">
+                    Reste à payer
+                </span>
+
+                {% if facture.reste > 0 %}
+
+                    <span class="text-danger fw-bold">
+                        {{ facture.reste }} F
+                    </span>
+
+                {% else %}
+
+                    <span class="text-success fw-bold">
+                        0 F
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+{% if facture.notes %}
+
+<div class="card mt-3">
+
+<div class="card-body">
+
+    <h6 class="fw-bold">
+        <i class="fa-solid fa-note-sticky me-1"></i>
+        Notes
+    </h6>
+
+    <p class="mb-0 text-secondary">
+        {{ facture.notes }}
+    </p>
+
+</div>
+
+</div>
+
+{% endif %}
+
+<!-- ACTIONS -->
+
+<div class="d-flex justify-content-end gap-2 mt-4">
+
+<a
+    href="/factures/"
+    class="btn btn-outline-secondary"
+>
+    <i class="fa-solid fa-arrow-left me-1"></i>
+    Retour aux factures
+</a>
+
+<button
+    type="button"
+    onclick="window.print()"
+    class="btn btn-primary"
+>
+    <i class="fa-solid fa-print me-1"></i>
+    Imprimer
+</button>
+
+</div>
+
+<style>
+
+@media print {
+
+    body {
+        background: white !important;
+    }
+
+    .sidebar,
+    .navbar,
+    nav,
+    header,
+    footer,
+    .btn,
+    button {
+        display: none !important;
+    }
+
+    .card {
+        border: 1px solid #ddd !important;
+        box-shadow: none !important;
+    }
+
+}
+
+</style>
+
+{% endblock %}

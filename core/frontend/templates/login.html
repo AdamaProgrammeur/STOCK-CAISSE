@@ -1,0 +1,136 @@
+{# templates/login.html — page standalone, n'étend PAS base.html (pas de sidebar/navbar) #}
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockPro Caisse — Connexion</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/theme.css' %}">
+<style>
+  body{min-height:100vh;background:#fff;}
+
+  /* ----- Panneau visuel : vert forêt ----- */
+  .sp-login-visual{
+    background:#0d2340;
+    color:#fff;min-height:100vh;position:relative;overflow:hidden;
+  }
+  .sp-login-visual::before{content:'';position:absolute;width:560px;height:560px;border-radius:50%;
+    background:radial-gradient(circle,rgba(40,92,67,.75),transparent 70%);top:-180px;right:-180px;}
+  .sp-login-visual::after{content:'';position:absolute;width:440px;height:440px;border-radius:50%;
+    background:radial-gradient(circle,rgba(245,158,11,.20),transparent 70%);bottom:-150px;left:-110px;}
+  .sp-login-grid{position:absolute;inset:0;z-index:1;opacity:.5;
+    background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:26px 26px;
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 40%,transparent);
+            mask-image:linear-gradient(180deg,transparent,#000 40%,transparent);}
+  .sp-login-bottle{position:absolute;right:48px;bottom:84px;z-index:1;font-size:210px;color:rgba(255,255,255,.05);transform:rotate(14deg);}
+
+  /* ----- Logo ----- */
+  .sp-login-mark{width:44px;height:44px;border-radius:12px;background:#f56b13;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);}
+  .sp-login-brand b{color:#F59E0B;font-weight:800;}
+
+  /* ----- Statistiques ----- */
+  .sp-login-stats{border-top:1px solid rgba(255,255,255,.12);padding-top:1.25rem;}
+  .sp-login-stats .fs-4{color:#fff;letter-spacing:-.02em;}
+  .sp-login-stats .sp-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#F59E0B;margin-right:8px;}
+
+  /* ----- Formulaire ----- */
+  .sp-login-eyebrow{color:#d9570a;font-weight:800;text-transform:uppercase;font-size:.7rem;letter-spacing:1.2px;}
+  .sp-login-card{padding:2.25rem;border:1px solid #E2EAF5;border-radius:22px;background:#fff;box-shadow:0 24px 70px rgba(16,42,86,.10);}
+  .sp-login-card .input-group-text{border-color:#E4EAE6;background:#fff;}
+  .sp-login-card .form-control{height:46px;border-color:#E4EAE6;}
+  .sp-login-card .input-group-text{height:46px;}
+  .sp-login-card .btn-primary{height:48px;font-size:.95rem;}
+  .sp-login-card .form-control:focus{border-color:#f56b13;box-shadow:0 0 0 .2rem rgba(245,107,19,.14);}
+  @media(max-width:575.98px){.sp-login-card{padding:1.5rem;border-radius:18px;box-shadow:0 14px 40px rgba(16,42,86,.08);}}
+</style>
+</head>
+<body>
+<div class="row g-0 min-vh-100">
+
+  <!-- ===== VISUEL (masqué en dessous de lg) ===== -->
+  <div class="col-lg-6 sp-login-visual d-none d-lg-flex flex-column justify-content-between p-5">
+    <div class="sp-login-grid"></div>
+    <i class="fa-solid fa-wine-bottle sp-login-bottle"></i>
+
+    <div class="d-flex align-items-center gap-2 position-relative sp-login-brand" style="z-index:2;">
+      <div class="sp-login-mark">S</div>
+      <div class="fw-bold fs-5">STOCKPRO <b>CAISSE</b></div>
+    </div>
+
+    <div class="position-relative" style="z-index:2;max-width:440px;">
+      <h2 class="fw-bold display-6 mb-3 text-white">La gestion de cave, simplement.</h2>
+      <p class="text-white-50">Ventes et stock, au même endroit.</p>
+    </div>
+
+    <div class="text-white-50 position-relative" style="z-index:2;font-size:.75rem;">© {% now "Y" %} StockPro Caisse — Tous droits réservés</div>
+  </div>
+
+  <!-- ===== FORMULAIRE ===== -->
+  <div class="col-lg-6 d-flex align-items-center justify-content-center p-4 p-md-5 bg-white">
+    <div class="sp-login-card" style="width:100%;max-width:380px;">
+
+      <div class="d-lg-none d-flex align-items-center gap-2 mb-4">
+        <div class="sp-login-mark" style="width:40px;height:40px;font-size:17px;">S</div>
+        <div class="fw-bold" style="color:#172B24;">STOCKPRO <span style="color:#F59E0B;">CAISSE</span></div>
+      </div>
+
+      <div class="sp-login-eyebrow mb-2">Espace de connexion</div>
+      <h1 class="h3 fw-bold mb-2">Ravis de vous revoir</h1>
+      <p class="text-secondary mb-4">Saisissez vos identifiants.</p>
+
+      {% for message in messages %}<div class="alert alert-success py-2">{{ message }}</div>{% endfor %}
+
+      {% if form.errors %}
+      <div class="alert alert-danger py-2" style="font-size:.85rem;">
+        <i class="fa-solid fa-triangle-exclamation me-1"></i> Identifiants incorrects. Veuillez réessayer.
+      </div>
+      {% endif %}
+
+      <form method="post" id="loginForm">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:.85rem;" for="username">Nom d'utilisateur</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fa-regular fa-user text-secondary"></i></span>
+            <input type="text" id="username" name="username" class="form-control" placeholder="Stockpro" required>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:.85rem;" for="password">Mot de passe</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fa-solid fa-lock text-secondary"></i></span>
+            <input type="password" id="password" name="password" class="form-control" placeholder="••••••••••" required>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="remember" id="remember" checked>
+            <label class="form-check-label" for="remember" style="font-size:.8rem;">Se souvenir de moi</label>
+          </div>
+          <a href="#" class="text-primary fw-semibold text-decoration-none" style="font-size:.8rem;">Mot de passe oublié ?</a>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold"><i class="fa-solid fa-arrow-right-to-bracket me-2"></i>Se connecter</button>
+      </form>
+
+      <div class="text-center text-secondary mt-4" style="font-size:.8rem;">
+        Besoin d'un accès ? <a href="mailto:admin@stockprocaisse.com" class="text-primary fw-bold text-decoration-none">Contactez votre administrateur</a>
+      </div>
+      <div class="text-center mt-3">
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include "partials/trial_notice.html" %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/config.js' %}"></script>
+<script src="{% static 'js/auth.js' %}"></script>
+<script src="{% static 'js/trial-notices.js' %}"></script>
+</body>
+</html>

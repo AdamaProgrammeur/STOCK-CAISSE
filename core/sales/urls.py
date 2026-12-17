@@ -4,6 +4,7 @@ from .views import (
     ModePaiementListView,
     VenteCreateView,
     VenteListView,
+    TicketVenteAPIView,
 )
 
 urlpatterns = [
@@ -35,5 +36,7 @@ urlpatterns = [
         VenteListView.as_view(),
         name="sale-list"
     ),
+
+    path("sales/<int:pk>/ticket/",TicketVenteAPIView.as_view(), name="ticket-vente")
 
 ]

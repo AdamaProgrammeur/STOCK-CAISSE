@@ -38,7 +38,7 @@ urlpatterns = [
         ProduitListCreateView.as_view(),
         name="products"
     ),
-
+    
 
     path(
         "products/<int:pk>/",

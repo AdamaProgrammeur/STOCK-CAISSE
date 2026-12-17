@@ -1,0 +1,410 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+Fournisseurs
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- =====================================================
+         EN-TÊTE
+    ===================================================== -->
+
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+
+        <div>
+
+            <h1 class="h4 mb-1">
+                <i class="fa-solid fa-truck-field me-1"></i>
+                Fournisseurs
+            </h1>
+
+
+        </div>
+
+
+        <button
+            type="button"
+            class="btn btn-primary"
+            id="btnNouveauFournisseur"
+        >
+            <i class="fa-solid fa-plus me-1"></i>
+            Ajouter fournisseur
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         RECHERCHE
+    ===================================================== -->
+
+    <div class="card mb-3">
+
+        <div class="card-body">
+
+            <div class="row g-2">
+
+                <div class="col-12 col-md-6">
+
+                    <div class="input-group">
+
+                        <span class="input-group-text bg-light">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+
+                        <input
+                            id="searchFournisseur"
+                            type="search"
+                            class="form-control"
+                            placeholder="Rechercher un fournisseur..."
+                            autocomplete="off"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         MESSAGE
+    ===================================================== -->
+
+    <div id="messageContainer"></div>
+
+
+    <!-- =====================================================
+         TABLEAU
+    ===================================================== -->
+
+    <div class="card">
+
+        <div class="card-header bg-white border-0 pt-3">
+
+            <div class="d-flex align-items-center justify-content-between">
+
+                <h3 class="h6 mb-0">
+
+                    <i class="fa-solid fa-list me-1"></i>
+
+                    Liste des fournisseurs
+
+                </h3>
+
+
+                <span
+                    id="nombreFournisseurs"
+                    class="badge bg-light text-dark"
+                >
+                    0
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Fournisseur
+                        </th>
+
+                        <th>
+                            Téléphone
+                        </th>
+
+                        <th>
+                            Email
+                        </th>
+
+                        <th>
+                            Adresse
+                        </th>
+
+                        <th>
+                            Date
+                        </th>
+
+                        <th class="text-end">
+                            Actions
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="fournisseursTableBody">
+
+                    <tr>
+
+                        <td
+                            colspan="6"
+                            class="text-center py-5 text-secondary"
+                        >
+
+                            <div class="spinner-border spinner-border-sm me-2"></div>
+
+                            Chargement...
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- =================================================
+             PAGINATION
+        ================================================== -->
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div
+                    id="paginationInfo"
+                    class="text-secondary"
+                    style="font-size:.8rem;"
+                ></div>
+
+
+                <nav>
+
+                    <ul
+                        id="pagination"
+                        class="pagination pagination-sm mb-0"
+                    ></ul>
+
+                </nav>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     MODAL FOURNISSEUR
+===================================================== -->
+
+<div
+    class="modal fade"
+    id="fournisseurModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+
+            <!-- =================================================
+                 HEADER
+            ================================================== -->
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="fournisseurModalTitle"
+                >
+                    Ajouter fournisseur
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Fermer"
+                ></button>
+
+            </div>
+
+
+            <!-- =================================================
+                 FORMULAIRE
+            ================================================== -->
+
+            <form id="fournisseurForm">
+
+                <div class="modal-body">
+
+
+                    <!-- ID -->
+
+                    <input
+                        type="hidden"
+                        id="fournisseurId"
+                    >
+
+
+                    <!-- NOM -->
+
+                    <div class="mb-3">
+
+                        <label
+                            for="nomfournisseur"
+                            class="form-label"
+                        >
+                            Nom du fournisseur
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            id="nomfournisseur"
+                            name="nom"
+                            type="text"
+                            class="form-control"
+                            maxlength="100"
+                            placeholder="Ex : SONATAM"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- TELEPHONE -->
+
+                    <div class="mb-3">
+
+                        <label
+                            for="telephonefournisseur"
+                            class="form-label"
+                        >
+                            Téléphone
+                        </label>
+
+                        <input
+                            id="telephonefournisseur"
+                            name="telephone"
+                            type="text"
+                            class="form-control"
+                            maxlength="20"
+                            placeholder="Ex : 76 00 00 00"
+                        >
+
+                    </div>
+
+
+                    <!-- EMAIL -->
+
+                    <div class="mb-3">
+
+                        <label
+                            for="emailfournisseur"
+                            class="form-label"
+                        >
+                            Email
+                        </label>
+
+                        <input
+                            id="emailfournisseur"
+                            name="email"
+                            type="email"
+                            class="form-control"
+                            placeholder="Ex : contact@entreprise.com"
+                        >
+
+                    </div>
+
+
+                    <!-- ADRESSE -->
+
+                    <div class="mb-3">
+
+                        <label
+                            for="adressefournisseur"
+                            class="form-label"
+                        >
+                            Adresse
+                        </label>
+
+                        <textarea
+                            id="adressefournisseur"
+                            name="adresse"
+                            class="form-control"
+                            rows="3"
+                            maxlength="255"
+                            placeholder="Adresse du fournisseur"
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     FOOTER
+                ================================================== -->
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal"
+                    >
+                        Fermer
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        id="btnSaveFournisseur"
+                    >
+
+                        <i class="fa-solid fa-save me-1"></i>
+
+                        Enregistrer
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+
+{% block extra_js %}
+
+<script src="{% static 'js/fournisseurs.js' %}"></script>
+
+{% endblock %}
